@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>ThinQ ON 로그 분석</title>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<section id="launch-notice" class="card launch-notice" aria-labelledby="launch-notice-title">
+  <span class="app-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg></span>
+  <h1 id="launch-notice-title">ThinQ ON 로그 분석</h1>
+  <p>이 페이지는 웹 서버를 통해 열어야 합니다. 파일을 더블클릭해 직접 열면 분석 모듈을 불러올 수 없습니다.</p>
+  <p>같은 폴더의 <strong>ThinQ_ON_실행.cmd</strong>를 실행하거나, 서버 없이 쓰는 단일 파일 <strong>ThinQ_ON_standalone.html</strong>을 여세요.</p>
+  <p lang="en">Open this page through a web server (run ThinQ_ON_실행.cmd) or use the single-file ThinQ_ON_standalone.html.</p>
+</section>
+
+<div id="workspace-shell" hidden>
+<a class="skip" href="#analysis-workspace">분석 화면 바로가기</a>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="app-identity">
+      <span class="app-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg></span>
+      <div class="app-identity-text">
+        <h1 class="app-title">ThinQ ON 로그 분석</h1>
+        <span class="app-caption">스마트홈 허브 로그 분석 도구</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="pill" id="load-demo" type="button">샘플 불러오기</button>
+      <button class="accent" id="pick-top" type="button">로그 추가</button>
+    </div>
+  </div>
+</header>
+
+<main class="workspace" id="analysis-workspace" tabindex="-1">
+  <aside class="sidebar" aria-label="분석 자료와 시간 설정">
+    <section class="card side-card">
+      <div class="bar"><h2>로그 가져오기</h2></div>
+      <div class="drop" id="drop">
+        <span class="upload-icon" aria-hidden="true">↑</span>
+        <p>로그를 여기에 놓거나 선택하세요</p>
+        <div class="double-action">
+          <button id="pick-files" type="button">파일 선택</button>
+          <button id="pick-directory" type="button">폴더 선택</button>
+        </div>
+        <small>텍스트 로그, 회전 로그, JSONL, gzip</small>
+      </div>
+      <input type="file" id="file-input" multiple hidden>
+      <input type="file" id="directory-input" webkitdirectory multiple hidden>
+      <div id="progress" class="progress" hidden><span id="progress-bar" class="progress-bar"></span></div>
+      <p id="load-status" class="status" role="status"></p>
+    </section>
+    <section class="card side-card">
+      <h3>기본 시간 해석</h3>
+      <div class="clock-fields">
+        <label>누락 연도<input id="default-year" type="number" min="1970" max="2200" placeholder="자동" aria-label="연도가 없는 로그의 기본 연도"></label>
+        <label>누락 시간대<select id="default-zone" aria-label="시간대가 없는 로그의 기본 시간대">
+          <option value="0">UTC (+00:00)</option><option value="540">한국 (+09:00)</option>
+        </select></label>
+      </div>
+      <p class="clock-note">자동 연도는 파일 수정 시점을 참고합니다. 명시된 시각을 우선하고 결과는 한국 시간(KST)으로 표시합니다.</p>
+    </section>
+    <section class="card side-card">
+      <div class="bar"><h2>분석 파일 <span id="source-total" class="minor"></span></h2><button id="clear-files" class="subtle-btn" type="button">비우기</button></div>
+      <div id="source-list" class="file-meta-list"></div>
+    </section>
+  </aside>
+
+  <section class="main-panel" aria-label="스마트홈 로그 분석">
+    <nav class="workspace-nav" aria-label="분석 화면">
+      <div class="workspace-tabs" role="tablist">
+        <button id="view-executions" type="button" aria-pressed="true"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 10-12h-7l1-8z"/></svg><span>실행 기록</span></button>
+        <button id="view-control-timeline" type="button" aria-pressed="false"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>제어 타임라인</span></button>
+        <button id="view-communications" type="button" aria-pressed="false"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9a14 14 0 0 1 19 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg><span>기기별 통신 기록</span></button>
+        <button id="view-hub-voice" type="button" aria-pressed="false"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3M9 21h6"/></svg><span>허브 음성기록</span></button>
+        <button id="view-simulation" type="button" aria-pressed="false"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg><span>현장 시뮬레이션</span></button>
+        <button id="view-logs" type="button" aria-pressed="false"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg><span>원본 로그 탐색</span></button>
+      </div>
+      <div class="workspace-languages" id="workspace-languages" role="group" aria-label="표시 언어">
+        <button type="button" data-locale="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
+        <button type="button" data-locale="ko" lang="ko" aria-label="한국어" aria-pressed="true">한국어</button>
+      </div>
+    </nav>
+
+    <section id="analysis-date-bar" class="analysis-date-bar" aria-label="공통 분석 날짜">
+      <span id="analysis-date-label" class="analysis-date-label">분석 날짜 <small>(KST)</small></span>
+      <div id="analysis-date-picker" class="date-picker-host"></div>
+      <span id="analysis-date-count" class="minor" aria-live="polite"></span>
+    </section>
+
+    <!-- Executions -->
+    <section id="execution-filters" class="card filter-card" aria-label="실행 기록 필터">
+      <div class="filter-head">
+        <h2 id="execution-filter-title">기기 제어 기록</h2>
+        <span id="execution-total" class="minor" aria-live="polite"></span>
+      </div>
+      <div class="filter-row two">
+        <label>기기<select id="execution-device"><option value="">모든 기기</option></select></label>
+        <label>제어 방식<select id="execution-method"><option value="">모든 방식</option></select></label>
+      </div>
+    </section>
+    <section id="execution-pane" class="pane" aria-label="실행 기록과 근거 로그">
+      <div class="split-grid">
+        <section class="card list-card">
+          <div class="list-hdr"><h2>실행 기록 목록</h2><span id="execution-page-label" class="minor"></span></div>
+          <div id="execution-list" class="record-list"></div>
+          <div id="execution-pages" class="record-pages" hidden>
+            <button id="execution-prev" type="button" class="nav-arrow" aria-label="최신 기록 쪽" title="최신 기록 쪽">◀</button>
+            <button id="execution-next" type="button" class="nav-arrow" aria-label="이전 기록 쪽" title="이전 기록 쪽">▶</button>
+          </div>
+        </section>
+        <section id="execution-detail" class="card detail-card" aria-label="선택한 실행 기록의 근거"></section>
+      </div>
+    </section>
+
+    <!-- Control timeline -->
+    <section id="control-timeline-pane" class="pane" aria-label="실행 기록 기반 제어 타임라인" hidden>
+      <section class="card timeline-card">
+        <div class="list-hdr"><h2>기기 제어 흐름</h2><span id="control-timeline-note" class="minor"></span></div>
+        <ol id="control-timeline-list" class="control-timeline-list"></ol>
+        <div id="control-timeline-more" class="center-row" hidden><button id="control-more" type="button">이전 제어 기록 더 보기</button></div>
+      </section>
+    </section>
+
+    <!-- Hub voice -->
+    <section id="hub-voice-pane" class="pane hub-voice-pane" aria-labelledby="hub-voice-title" hidden>
+      <header class="card hub-voice-header">
+        <div class="hub-voice-heading">
+          <div>
+            <h2 id="hub-voice-title">허브 음성기록</h2>
+            <p class="minor">허브에 기록된 인식 문장과 응답, 음성 재생 기록을 날짜별로 확인합니다.</p>
+          </div>
+          <label class="hub-voice-search">
+            <span>음성기록 검색</span>
+            <input id="hub-voice-query" type="search" placeholder="문장, 곡명, 파일명 검색" autocomplete="off">
+          </label>
+        </div>
+        <div class="hub-voice-toolbar">
+          <div id="hub-voice-filters" class="segmented" aria-label="음성기록 유형">
+            <button type="button" data-voice-kind="command" aria-pressed="true">음성 명령</button>
+            <button type="button" data-voice-kind="playback" aria-pressed="false">음성 재생</button>
+          </div>
+          <div class="hub-voice-dates">
+            <span id="hub-voice-date-label" class="analysis-date-label">날짜 <small>(KST)</small></span>
+            <div id="hub-voice-date-picker" class="date-picker-host"></div>
+          </div>
+          <p id="hub-voice-count" class="minor" role="status"></p>
+        </div>
+      </header>
+      <div class="card hub-voice-feed">
+        <div id="hub-voice-list"></div>
+        <p id="hub-voice-empty" class="empty-note" hidden></p>
+        <button id="hub-voice-more" class="more-button" type="button" hidden>기록 더 보기</button>
+      </div>
+    </section>
+
+    <!-- Scene simulation -->
+    <section id="simulation-pane" class="pane scene-pane" aria-labelledby="scene-title" hidden>
+      <header class="card scene-header">
+        <div class="scene-header-copy">
+          <span class="scene-badge">조사관 가설 배치</span>
+          <div class="scene-layout-heading">
+            <h2 id="scene-title"><span id="scene-layout-name">배치 예시 1</span></h2>
+            <details id="scene-layout-picker" class="scene-layout-picker">
+              <summary aria-label="배치 선택" title="배치 선택"><span aria-hidden="true"></span></summary>
+              <div class="scene-layout-menu">
+                <div id="scene-layout-list" aria-label="저장된 배치"></div>
+                <div class="scene-layout-menu-actions">
+                  <button id="scene-layout-create" type="button">새 배치</button>
+                  <button id="scene-layout-rename" type="button">이름 변경</button>
+                  <button id="scene-layout-delete" class="danger-text" type="button">배치 삭제</button>
+                </div>
+              </div>
+            </details>
+          </div>
+          <p class="minor">현장 배치에 분석 로그를 겹쳐, 기기 간 통신과 제어 과정을 확인합니다.</p>
+          <span id="scene-editor-status" role="status"></span>
+        </div>
+        <div class="scene-actions">
+          <button id="scene-undo" class="scene-edit-action" type="button">되돌리기</button>
+          <button id="scene-clear" class="scene-edit-action" type="button">배치 비우기</button>
+          <button id="scene-save" class="scene-edit-action" type="button">배치 저장</button>
+          <button id="scene-export" class="scene-edit-action" type="button">JSON 내보내기</button>
+          <label class="scene-upload scene-edit-action">JSON 불러오기<input id="scene-import" type="file" accept=".json,application/json" aria-label="현장 배치 불러오기"></label>
+          <button id="scene-return-edit" type="button" hidden>배치 편집</button>
+          <button id="scene-start" class="accent" type="button">시뮬레이션 시작</button>
+        </div>
+      </header>
+      <dialog id="scene-layout-dialog" class="app-dialog scene-layout-dialog" aria-labelledby="scene-layout-dialog-title">
+        <form id="scene-layout-form">
+          <h3 id="scene-layout-dialog-title"></h3>
+          <p id="scene-layout-dialog-note" class="minor"></p>
+          <label id="scene-layout-dialog-fields" class="field-stack">배치 이름<input id="scene-layout-input" type="text" maxlength="60" autocomplete="off"></label>
+          <p id="scene-layout-dialog-error" class="field-error" role="alert" hidden></p>
+          <div class="app-dialog-actions">
+            <span class="spacer"></span>
+            <button id="scene-layout-cancel" type="button">취소</button>
+            <button id="scene-layout-apply" class="accent" type="submit">확인</button>
+          </div>
+        </form>
+      </dialog>
+      <div class="scene-layout">
+        <aside class="card scene-library" aria-labelledby="scene-library-title">
+          <h3 id="scene-library-title">배치할 항목</h3>
+          <details class="scene-palette-group" open>
+            <summary>방</summary>
+            <div class="scene-palette">
+              <button type="button" data-scene-add-kind="room" data-scene-add-type="room"><span aria-hidden="true" class="scene-add-room">＋</span>방 추가하기</button>
+              <button type="button" data-scene-add-kind="room" data-scene-add-type="living">거실</button>
+              <button type="button" data-scene-add-kind="room" data-scene-add-type="kitchen">주방</button>
+              <button type="button" data-scene-add-kind="room" data-scene-add-type="entry">현관</button>
+              <button type="button" data-scene-add-kind="room" data-scene-add-type="bedroom">침실</button>
+              <button type="button" data-scene-add-kind="room" data-scene-add-type="office">서재</button>
+              <button type="button" data-scene-add-kind="room" data-scene-add-type="bathroom">욕실</button>
+              <button type="button" data-scene-add-kind="room" data-scene-add-type="hallway">복도</button>
+            </div>
+          </details>
+          <details class="scene-palette-group" open>
+            <summary>스마트홈 기기</summary>
+            <div class="scene-palette scene-palette-art">
+              <button type="button" data-scene-add-kind="device" data-scene-add-type="hub"><span data-scene-icon></span>ThinQ ON</button>
+              <button type="button" data-scene-add-kind="device" data-scene-add-type="phone"><span data-scene-icon></span>휴대폰</button>
+              <button type="button" data-scene-add-kind="device" data-scene-add-type="fridge"><span data-scene-icon></span>냉장고</button>
+              <button type="button" data-scene-add-kind="device" data-scene-add-type="camera"><span data-scene-icon></span>홈카메라</button>
+              <button type="button" data-scene-add-kind="device" data-scene-add-type="contact"><span data-scene-icon></span>문열림 센서</button>
+              <button type="button" data-scene-add-kind="device" data-scene-add-type="vibration"><span data-scene-icon></span>진동 센서</button>
+            </div>
+          </details>
+          <details class="scene-palette-group" open>
+            <summary>인물</summary>
+            <div class="scene-palette scene-palette-art">
+              <button type="button" data-scene-add-kind="person" data-scene-add-type="suspect"><span data-scene-icon></span>용의자</button>
+              <button type="button" data-scene-add-kind="person" data-scene-add-type="eyewitness"><span data-scene-icon></span>목격자</button>
+              <button type="button" data-scene-add-kind="person" data-scene-add-type="reference"><span data-scene-icon></span>참고인</button>
+              <button type="button" data-scene-add-kind="person" data-scene-add-type="witness"><span data-scene-icon></span>증인</button>
+              <button type="button" data-scene-add-kind="person" data-scene-add-type="victim"><span data-scene-icon></span>피해자</button>
+              <button type="button" data-scene-add-kind="person" data-scene-add-type="other"><span data-scene-icon></span>기타</button>
+            </div>
+          </details>
+          <details class="scene-palette-group" open>
+            <summary>가구와 현장 구조</summary>
+            <div class="scene-palette scene-palette-art">
+              <button type="button" data-scene-add-kind="furniture" data-scene-add-type="sofa"><span data-scene-icon></span>소파</button>
+              <button type="button" data-scene-add-kind="furniture" data-scene-add-type="table"><span data-scene-icon></span>식탁</button>
+              <button type="button" data-scene-add-kind="furniture" data-scene-add-type="bed"><span data-scene-icon></span>침대</button>
+              <button type="button" data-scene-add-kind="furniture" data-scene-add-type="desk"><span data-scene-icon></span>책상</button>
+              <button type="button" data-scene-add-kind="furniture" data-scene-add-type="chair"><span data-scene-icon></span>의자</button>
+              <button type="button" data-scene-add-kind="furniture" data-scene-add-type="cabinet"><span data-scene-icon></span>수납장</button>
+              <button type="button" data-scene-add-kind="furniture" data-scene-add-type="door"><span data-scene-icon></span>출입문</button>
+            </div>
+          </details>
+        </aside>
+        <section id="scene-map" class="card scene-map" aria-labelledby="scene-map-title" tabindex="-1">
+          <div class="scene-map-header">
+            <div><h3 id="scene-map-title">현장 도면</h3><p class="minor scene-edit-hint">항목을 추가한 뒤 도면에서 끌어 옮기세요.</p></div>
+          </div>
+          <section class="scene-playback" aria-labelledby="scene-playback-title">
+            <div class="scene-play-header">
+              <div><h3 id="scene-playback-title">로그 재생</h3><p id="scene-replay-count" class="minor"></p></div>
+              <div class="scene-filters">
+                <label>기록 유형<select id="scene-replay-kind"><option value="">전체 기록</option><option value="execution">실행 근거</option><option value="observation">직접 관측</option><option value="communication">통신 근거</option><option value="direction">송수신 확인</option></select></label>
+                <label>기기<select id="scene-replay-device"><option value="">모든 기기</option></select></label>
+                <label>재생 속도<select id="scene-speed" title="긴 로그 간격을 줄여 재생합니다"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+              </div>
+            </div>
+            <div class="scene-transport">
+              <button id="scene-play-toggle" class="accent" type="button" aria-label="시뮬레이션 시작" title="시뮬레이션 시작">▶</button>
+              <button id="scene-prev" type="button" aria-label="이전 로그" title="이전 로그">‹</button>
+              <button id="scene-next" type="button" aria-label="다음 로그" title="다음 로그">›</button>
+              <input id="scene-range" type="range" min="0" max="0" value="0" aria-label="재생 위치">
+              <span id="scene-play-position" class="scene-play-position"></span>
+            </div>
+          </section>
+          <ol id="scene-steps" class="scene-steps" aria-label="시간순 로그"></ol>
+          <div class="scene-canvas-scroll" tabindex="0" aria-label="현장 도면 보기">
+            <div id="scene-board" aria-label="현장 배치 도면">
+              <div id="scene-links" aria-hidden="true"></div>
+              <div id="scene-objects"></div>
+            </div>
+          </div>
+          <div class="scene-map-footer">
+            <div class="scene-legend"><span data-tone="from">송신</span><span data-tone="to">수신</span><span data-tone="origin">로그 출처</span><span data-tone="target">제어 대상</span><span data-tone="observed">관측 기기</span></div>
+          </div>
+        </section>
+        <aside class="card scene-inspector" aria-label="현장 시뮬레이션 근거와 배치">
+          <div class="scene-edit-controls">
+            <h3 id="scene-inspector-title">선택 항목</h3>
+            <p id="scene-object-empty" class="minor">도면에서 항목을 선택하면 이름과 배치를 편집할 수 있습니다.</p>
+            <div id="scene-object-editor" class="scene-object-editor" hidden>
+              <label class="field-stack">이름<input id="scene-item-name" type="text" maxlength="80"></label>
+              <label id="scene-item-custom-role-row" class="field-stack" hidden>인물 역할<input id="scene-item-custom-role" type="text" maxlength="50" placeholder="역할 직접 입력"></label>
+              <label id="scene-item-identifier-row" class="field-stack" hidden>로그의 기기 식별자<input id="scene-item-identifier" type="text" maxlength="160" list="scene-device-identifiers" placeholder="같은 종류의 기기 구분"><datalist id="scene-device-identifiers"></datalist></label>
+              <p id="scene-item-duplicate-binding" class="minor" hidden>복제한 기기는 식별자가 일치할 때 로그와 연결됩니다.</p>
+              <div class="scene-dimensions">
+                <label class="field-stack">가로<input id="scene-item-width" type="number" step="1"></label>
+                <label class="field-stack">세로<input id="scene-item-height" type="number" step="1"></label>
+              </div>
+              <div class="scene-actions">
+                <button id="scene-item-rotate" type="button">90° 회전</button>
+                <button id="scene-item-duplicate" type="button">항목 복제</button>
+                <button id="scene-item-delete" class="danger-text" type="button">항목 삭제</button>
+              </div>
+            </div>
+          </div>
+          <div class="scene-inspector-play" id="scene-current-record">
+            <h3>현재 로그 근거</h3>
+            <time id="scene-time">재생 대기</time>
+            <div id="scene-replay-detail"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Communications -->
+    <section id="communications-pane" class="pane" aria-label="기기별 통신 기록" hidden>
+      <section class="card filter-card">
+        <div class="filter-head">
+          <h2>기기별 통신 기록</h2>
+          <span id="communication-total" class="minor" aria-live="polite"></span>
+        </div>
+        <div class="filter-row three">
+          <label>기기<select id="communication-device"><option value="">모든 기기</option></select></label>
+          <label>통신 방식<select id="communication-protocol"><option value="">모든 통신 방식</option></select></label>
+          <label>기록 유형<select id="communication-stage"><option value="">모든 유형</option></select></label>
+        </div>
+      </section>
+      <section id="communication-summary" class="card communication-summary" aria-labelledby="communication-summary-title">
+        <div class="communication-summary-top">
+          <div>
+            <h2 id="communication-summary-title">기기별 통신 요약</h2>
+            <p id="communication-summary-count" class="minor" aria-live="polite"></p>
+          </div>
+          <button id="communication-show-all" data-summary-scope="all" aria-controls="communication-history" aria-pressed="false" class="pill" type="button">전체 통신 기록 보기</button>
+        </div>
+        <div id="communication-device-overview" class="communication-device-overview"></div>
+      </section>
+      <section id="communication-history" class="communication-history" aria-labelledby="communication-history-title" hidden>
+        <div class="card communication-history-header">
+          <div>
+            <h2 id="communication-history-title" tabindex="-1">통신 기록</h2>
+            <p id="communication-history-count" class="minor" aria-live="polite"></p>
+          </div>
+          <button id="communication-hide-history" class="pill" type="button">목록 접기</button>
+        </div>
+        <div class="split-grid">
+          <section class="card list-card">
+            <div class="list-hdr"><h2>통신 기록 목록</h2><span id="communication-page-label" class="minor"></span></div>
+            <div id="communications-list" class="record-list"></div>
+            <div id="communication-pages" class="record-pages" hidden>
+              <button id="communication-prev" type="button" class="nav-arrow" aria-label="최신 기록 쪽" title="최신 기록 쪽">◀</button>
+              <button id="communication-next" type="button" class="nav-arrow" aria-label="이전 기록 쪽" title="이전 기록 쪽">▶</button>
+            </div>
+          </section>
+          <section id="communication-detail" class="card detail-card" aria-label="선택한 통신 기록의 근거"></section>
+        </div>
+      </section>
+    </section>
+
+    <!-- Raw logs -->
+    <div id="raw-logs-pane" class="pane raw-logs-pane" hidden>
+      <form class="card query-card" id="query-form">
+        <div class="finder-head">
+          <h2>이벤트 찾기</h2>
+          <div class="segmented" aria-label="이벤트 찾기 방식">
+            <button id="analysis-picker" type="button" aria-pressed="true">기록에서 선택</button>
+            <button id="analysis-text" type="button" aria-pressed="false">직접 검색</button>
+          </div>
+        </div>
+        <section id="event-discovery" aria-label="불러온 로그에서 이벤트 선택">
+          <div class="discovery-filters">
+            <label>출처 파일<select id="picker-source"><option value="">모든 분석 파일</option></select></label>
+          </div>
+          <div class="discovery-grid">
+            <section class="discovery-pane" aria-label="발견된 이벤트 유형">
+              <div class="discovery-pane-head"><span>발견된 유형</span><span id="type-tally"></span></div>
+              <div id="event-types" class="discovery-items"></div>
+            </section>
+            <section class="discovery-pane" aria-label="실제 기록 선택">
+              <div class="discovery-pane-head"><span>기록 선택 · 최신순</span><span id="record-tally" aria-live="polite"></span></div>
+              <div id="event-occurrences" class="discovery-items"></div>
+              <div id="picker-pagination" class="discovery-pagination" hidden>
+                <button type="button" id="picker-previous" disabled class="nav-arrow" aria-label="최신 기록 쪽" title="최신 기록 쪽">◀</button>
+                <button type="button" id="picker-next" disabled class="nav-arrow" aria-label="이전 기록 쪽" title="이전 기록 쪽">▶</button>
+              </div>
+            </section>
+          </div>
+          <div id="picked-anchor" class="picked-anchor" aria-live="polite" hidden>
+            <div><strong>선택한 기준 기록</strong><span id="picked-title"></span><span id="picked-label"></span></div>
+            <div class="picked-actions"><button id="picked-jump" class="accent" type="button">타임라인 보기</button><button id="picked-clear" type="button">선택 해제</button></div>
+          </div>
+        </section>
+        <div id="manual-search" hidden>
+          <label class="query-label" for="event-query">검색어 또는 요청 ID</label>
+          <div class="query-row"><input type="search" id="event-query" placeholder="예: 냉장고 온도, 도어 열림, 요청 ID" autocomplete="off"><button class="accent" type="submit">찾기</button></div>
+          <div class="search-tools">
+            <div class="preset-list" id="preset-list" aria-label="빠른 검색"><span class="quick-label">빠른 검색</span></div>
+            <button type="button" id="clear-query" class="subtle-btn">검색 지우기</button>
+          </div>
+        </div>
+        <div class="query-options">
+          <label for="window">시간 범위 <select id="window"><option value="5">±5초</option><option value="15" selected>±15초</option><option value="30">±30초</option><option value="60">±1분</option><option value="90">±90초</option><option value="180">±3분</option><option value="300">±5분</option><option value="600">±10분</option></select></label>
+          <label><input type="checkbox" id="nearby" checked>시간 인접 후보</label>
+          <details id="manual-help" class="search-help" hidden><summary>검색 팁</summary><p>따옴표는 그대로 이어진 문구를 찾습니다. <code>도어 | alarm_contact</code>처럼 대체 검색어를 입력할 수 있습니다.</p></details>
+        </div>
+        <div class="focus-range" id="focus-row" hidden><span id="focus-label"></span><button type="button" id="clear-focus">기준 해제</button></div>
+      </form>
+      <section class="card device-board" aria-labelledby="device-title">
+        <div class="bar">
+          <div class="device-head"><h2 id="device-title">기기별 보기</h2><span class="minor">출처와 언급 기기로 좁혀 보기</span></div>
+          <button id="device-all" type="button" class="device-reset" aria-pressed="true">전체</button>
+        </div>
+        <div id="device-grid" class="device-grid"></div>
+      </section>
+      <div class="metrics" aria-label="검색 결과 집계">
+        <div class="card metric"><span id="direct-label" class="metric-label">선택 기록</span><strong id="count-direct" class="metric-value">0</strong></div>
+        <div class="card metric"><span class="metric-label">식별자 연결</span><strong id="count-id" class="metric-value">0</strong></div>
+        <div class="card metric"><span class="metric-label">시간 인접 후보</span><strong id="count-near" class="metric-value">0</strong></div>
+      </div>
+      <section class="card results" id="timeline">
+        <div class="bar">
+          <div class="results-header"><h2>타임라인</h2><p id="results-note" class="results-note" aria-live="polite"></p></div>
+          <button id="download" class="pill" type="button" disabled>CSV 저장</button>
+        </div>
+        <ol class="event-list" id="event-list"></ol>
+        <div id="empty" class="empty" hidden><strong id="empty-title"></strong><span id="empty-note"></span></div>
+        <div id="pager" class="pager" hidden><span id="page-info" class="minor"></span><button type="button" id="more-events">더 보기</button></div>
+      </section>
+    </div>
+  </section>
+</main>
+</div>
+<script type="module" src="src/ui/app.js"></script>
+</body>
+</html>
