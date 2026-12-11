@@ -79,7 +79,6 @@ const englishLabels = new Map([
   ["선택한 기록을 북마크에 추가", "Bookmark the selected record"],
   ["표시 중인 표를 CSV로 저장", "Save the visible table as CSV"],
   ["샘플 불러오기", "Load sample"],
-  ["로그 추가", "Add logs"],
   ["취소", "Cancel"],
   ["분석 자료와 시간 설정", "Sources and time settings"],
   ["로그 가져오기", "Import logs"],

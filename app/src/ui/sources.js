@@ -111,7 +111,6 @@ export function renderSources() {
 
 export function bindSources() {
   const openInput = id => $(id).click();
-  $("pick-top").addEventListener("click", () => openInput("file-input"));
   $("pick-files").addEventListener("click", () => openInput("file-input"));
   $("pick-directory").addEventListener("click", () => openInput("directory-input"));
   for (const id of ["file-input", "directory-input"]) {
@@ -154,7 +153,7 @@ export function bindSources() {
   on("status", status => setLoadStatus(status.message, status.error));
   on("sources", renderSources);
   on("busy", busy => {
-    for (const id of ["load-demo", "pick-top", "pick-files", "pick-directory", "default-year", "default-zone"]) $(id).disabled = busy;
+    for (const id of ["load-demo", "pick-files", "pick-directory", "default-year", "default-zone"]) $(id).disabled = busy;
     $("clear-files").disabled = busy || !state.sources.length;
     const progress = $("progress");
     progress.hidden = !busy;
