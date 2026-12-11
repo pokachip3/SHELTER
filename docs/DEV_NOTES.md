@@ -34,6 +34,13 @@
   - 기록 테이블: `ui/table.js` `recordTable()`을 실행 기록·통신 기록 목록이 공유합니다. 열은 # · 시각(KST, 아래 줄 UTC) · 기기 · 식별자 · 이벤트 · 방식/프로토콜 · 상태/유형 · 출처 파일(기본 이름, 전체 경로는 title) · 행. 실행 기록의 식별자는 엔진이 `record.identifiers`(요청 ID·세션 ID 참조)로 넘깁니다.
   - 기기 식별 정보 패널: `ui/identity.js`가 `buildCommunicationSummaries()` 결과를 기기별로 정리합니다(식별자·주소, 건수, 최초 관측 파일·행). 테이블 행을 선택하면 `setIdentityDevice()`로 패널이 그 기기를 따라가고, 식별자를 누르면 통신 기록 드릴다운(`openCommunicationScope`)으로 이동합니다. 탭 줄(`.workspace-nav`)은 가운데 패널과 오른쪽 패널 위를 가로지르도록 `.workspace` 그리드의 2~3열에 걸칩니다.
 
+## 워크스테이션 화면 (docs/ui-sketch)
+- `tools/build_workstation.py` 가 `app/index.html` 에서 실행 기록·타임라인·통신·음성·현장·원문 패널을 id 그대로 떼어 와 워크스테이션 셸(`SHELL` 템플릿)에 끼웁니다. 그래서 `ui/*.js` 모듈을 수정 없이 공유하고, `workstation.js` 는 `app.js` 를 import 해 부팅한 뒤 셸 기능(증거물 바, 케이스 입력, 북마크, CSV, Hex 덤프, 상태 표시줄)만 덧붙입니다.
+- 허브 음성기록·현장 시뮬레이션 패널은 `ws-skin` 클래스를 붙이지 않아 `app.css` 원래 디자인이 유지됩니다. 나머지 패널은 `ws-skin` 아래 `workstation.css` 로 다시 입힙니다.
+- 통신 화면의 기기별 요약 카드는 숨기고(`.ws-skin .communication-summary`), 패널이 열리면 `#communication-show-all` 을 자동으로 눌러 표를 바로 보여 줍니다.
+- Hex 덤프는 근거 로그의 원문 패널(`.evidence-raw-panel`)이 열릴 때 MutationObserver 로 붙입니다. 파일 SHA-256 은 `state.sources` 의 digest 를 출처 줄에 덧붙입니다.
+- 서버는 프로젝트 루트를 열어야 합니다(`python tools/serve.py --app . --port 8791`). 상대 경로 `../../app/...` 로 공용 자원을 참조하기 때문입니다.
+
 ## 배포
 - `.github/workflows/pages.yml`: `main` push → `node tests/check-engine.mjs` → `app/` + `ThinQ_ON_standalone.html` 을 `_site/` 로 모아 GitHub Pages 에 게시. 저장소 Settings → Pages → Source 를 "GitHub Actions" 로 한 번 설정해야 합니다.
 - 로컬 개발: `python -B tools/serve.py --port 8790` (8765 는 이전 초안 서버가 점유할 수 있음). HTML/CSS/JS 수정은 새로고침만으로 반영됩니다.

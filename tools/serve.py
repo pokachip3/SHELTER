@@ -56,9 +56,11 @@ def main() -> int:
     parser.add_argument("--app", type=pathlib.Path, default=APP_DIR, help="정적 사이트 폴더 (index.html 포함)")
     parser.add_argument("--open-browser", action="store_true")
     args = parser.parse_args()
-    if not (args.app / "index.html").is_file():
-        print(f"index.html을 찾을 수 없습니다: {args.app}", file=sys.stderr)
+    if not args.app.is_dir():
+        print(f"폴더를 찾을 수 없습니다: {args.app}", file=sys.stderr)
         return 2
+    if not (args.app / "index.html").is_file():
+        print(f"참고: {args.app} 에 index.html 이 없습니다. 하위 경로(예: /docs/ui-sketch/)로 접속하세요.", flush=True)
     try:
         server = ThreadingHTTPServer((args.host, args.port), partial(Handler, directory=str(args.app)))
     except OSError as error:

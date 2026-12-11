@@ -32,6 +32,16 @@
 
 처음 한 번만 저장소에서 **Settings → Pages → Build and deployment → Source** 를 **GitHub Actions** 로 바꿔 주면 됩니다. 이후에는 push 만 하면 1~2분 안에 반영되고, 진행 상황은 저장소의 Actions 탭에서 볼 수 있습니다.
 
+## 워크스테이션 화면 (검토용)
+
+같은 분석 엔진과 화면 모듈 위에 EnCase 식 3분할 셸(증거물 바 · 소스 트리와 기기 레지스트리 · 기록 표 · 기기 식별 정보 · 원문/Hex)을 얹은 화면입니다. 허브 음성기록과 현장 시뮬레이션은 기존 디자인을 그대로 씁니다. 배포 사이트에는 포함되지 않습니다.
+
+```
+python tools/serve.py --app . --port 8791
+```
+
+접속: `http://127.0.0.1:8791/docs/ui-sketch/`. `app/index.html` 을 고친 뒤에는 `python tools/build_workstation.py` 로 다시 조립합니다.
+
 ## 폴더 구성
 
 | 경로 | 역할 |
@@ -50,7 +60,10 @@
 | `tests/verify-hub-capture.mjs` | 실제 수집 폴더를 엔진으로 읽어 집계 출력 (`node tests/verify-hub-capture.mjs <로그 폴더>`) |
 | `.github/workflows/pages.yml` | 검사 + GitHub Pages 배포 |
 | `docs/DEV_NOTES.md` | 개발 메모 |
-| `docs/ui-sketch/index.html` | 포렌식 워크스테이션형 UI 스케치 (검토용, 배포 제외) |
+| `docs/ui-sketch/index.html` | 포렌식 워크스테이션 화면 (검토용, 배포 제외). `tools/build_workstation.py` 가 `app/index.html` 에서 조립 |
+| `docs/ui-sketch/workstation.css`, `workstation.js` | 워크스테이션 셸 스타일과 기능 (증거물 바, 북마크, CSV, Hex) |
+| `docs/ui-sketch/mockup.html` | 워크스테이션 정적 스케치 (예시 데이터) |
+| `tools/build_workstation.py` | 워크스테이션 페이지 조립 (`app/index.html` 수정 후 다시 실행) |
 
 ## 엔진 모듈과 문서 항목 대응
 
