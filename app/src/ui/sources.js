@@ -1,35 +1,12 @@
 /* Sidebar: log import, default time settings and the source file list. */
 import {localize, uiLabel} from "../i18n.js";
 import {$, displayCount, displayRaw, el, lineLabel} from "./dom.js";
-import {clearFiles, loadDemo, on, setDefaults, setSourceEnabled, setSourceOverrides, state, useFiles} from "./store.js";
+import {clearFiles, loadDemo, on, setDefaults, setSourceEnabled, state, useFiles} from "./store.js";
 
 const yearValue = input => {
   const x = Number(input.value);
   return Number.isInteger(x) && x >= 1970 && x <= 2200 ? x : null;
 };
-
-function timeOverride(source) {
-  const box = el("details", {class: "source-settings"});
-  box.append(el("summary", {text: localize("이 파일의 시간 기준", "Timestamp settings for this file")}));
-  const row = el("div", {class: "clock-fields"});
-  const yearInput = el("input", {type: "number", placeholder: localize("기본값", "Default"), min: "1970", max: "2200", value: source.yearOverride ?? ""});
-  const select = el("select");
-  for (const [value, name] of [["", localize("기본값", "Default")], ["0", "UTC"], ["540", "KST"]]) select.append(el("option", {value, text: name}));
-  select.value = source.offsetOverride ?? "";
-  row.append(el("label", {text: localize("연도", "Year")}, yearInput), el("label", {text: localize("시간대", "Time zone")}, select));
-  const apply = el("button", {type: "button", text: localize("시간 적용", "Apply time settings")});
-  apply.addEventListener("click", () => {
-    const value = yearInput.value === "" ? null : yearValue(yearInput);
-    if (yearInput.value !== "" && value === null) {
-      setLoadStatus(localize("연도는 1970~2200 범위로 입력하세요.", "Enter a year between 1970 and 2200."), true);
-      yearInput.focus();
-      return;
-    }
-    setSourceOverrides(source, value, select.value === "" ? null : Number(select.value));
-  });
-  box.append(row, apply);
-  return box;
-}
 
 function setLoadStatus(message, error = false) {
   const node = $("load-status");
@@ -48,7 +25,7 @@ function sourceItem(source, inTree) {
   item.append(top);
   if (!inTree && source.path !== source.name) item.append(el("span", {class: "source-dir", text: source.path, title: source.path}));
   if (source.digest) {
-    item.append(el("span", {class: "source-hash", title: "SHA-256 " + source.digest, text: "SHA-256 " + source.digest.slice(0, 12) + "…" + source.digest.slice(-6)}));
+    item.append(el("span", {class: "source-hash", title: "SHA-256 " + source.digest, text: "SHA-256 " + source.digest}));
   }
   const hint = source.error || [source.formats, source.notice].filter(Boolean).join(" · ");
   if (hint) item.append(el("span", {class: "source-remark" + (source.error ? " error" : ""), text: uiLabel(hint)}));
@@ -73,7 +50,6 @@ function sourceItem(source, inTree) {
     });
     item.append(unresolved);
   }
-  if (!source.sample && (!source.error || source.ignoredSamples.length)) item.append(timeOverride(source));
   return item;
 }
 

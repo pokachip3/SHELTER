@@ -444,7 +444,7 @@ button.calendar-day[aria-pressed=true] { background: var(--blue); border-color: 
 .source-dir-count { margin-left: auto; color: var(--muted); font: 10.5px/1 var(--mono); white-space: nowrap; }
 .source-children { margin-left: 7px; padding-left: 10px; border-left: 1px solid #e3ebfa; }
 .source-tree .source { padding: 6px 2px; }
-.source-hash { display: block; padding-left: 19px; font: 10px/1.4 var(--mono); color: var(--green-text); overflow-wrap: anywhere; }
+.source-hash { display: block; padding-left: 19px; font: 10px/1.4 var(--mono); color: var(--green-text); overflow-wrap: anywhere; user-select: all; }
 
 /* ---- Communications ---- */
 .communication-summary { padding: 14px 16px; }
