@@ -88,13 +88,13 @@ export function deviceName(key) {
 export function deviceArt(key) {
   const safeKey = DEVICE_BY_KEY.has(key) ? key : key === "music" ? "hub" : "unknown";
   const frame = el("span", {class: "device-avatar device-" + safeKey, attrs: {"aria-hidden": "true"}});
-  const photo = el("span", {class: "device-photo", data: {device: safeKey}, text: safeKey === "unknown" ? "···" : undefined});
+  const photo = el("span", {class: "device-photo", data: {device: safeKey}, text: safeKey === "unknown" ? "…" : undefined});
   frame.append(photo);
   return frame;
 }
 
 export const firstDevice = mask => DEVICES.find(d => d.bit & mask)?.key || null;
-export const mentionedNames = mask => DEVICES.filter(d => d.bit & mask).map(d => uiLabel(d.label)).join(" · ");
+export const mentionedNames = mask => DEVICES.filter(d => d.bit & mask).map(d => uiLabel(d.label)).join(", ");
 
 /** Replace <select> options keeping the selection when still available. Returns the effective value. */
 export function setSelectOptions(select, items, selected, emptyLabel) {

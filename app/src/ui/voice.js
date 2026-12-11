@@ -84,16 +84,16 @@ function renderEmpty() {
 function evidenceDisclosure(evidence) {
   const disclosure = el("details", {class: "hub-voice-evidence"});
   const count = displayCount(evidence.length);
-  disclosure.append(el("summary", {text: localize("원문 근거 " + count + "줄", "Original evidence · " + count + (evidence.length === 1 ? " line" : " lines"))}));
+  disclosure.append(el("summary", {text: localize("원문 근거 " + count + "줄", "Original evidence / " + count + (evidence.length === 1 ? " line" : " lines"))}));
   disclosure.addEventListener("toggle", () => {
     if (!disclosure.open || disclosure.querySelector(".hub-voice-evidence-list")) return;
     const list = el("div", {class: "hub-voice-evidence-list"});
     for (const {event, label} of evidence) {
       const source = displaySource(event);
       const evidenceLabel = label ? englishLabel(label) : localize("로그 원문", "Original log");
-      const raw = el("pre", {class: "hub-voice-raw", text: displayRaw(String(event.raw ?? event.message)), tabIndex: 0, attrs: {"aria-label": evidenceLabel + " · " + lineLabel(event)}});
+      const raw = el("pre", {class: "hub-voice-raw", text: displayRaw(String(event.raw ?? event.message)), tabIndex: 0, attrs: {"aria-label": evidenceLabel + " / " + lineLabel(event)}});
       list.append(el("div", {class: "hub-voice-evidence-line"}, el("strong", {text: evidenceLabel}),
-        el("span", {class: "hub-voice-source", text: source.path + " · " + lineLabel(event) + " · " + formatDateTime(event.ts)}), raw));
+        el("span", {class: "hub-voice-source", text: source.path + " / " + lineLabel(event) + " / " + formatDateTime(event.ts)}), raw));
     }
     disclosure.append(list);
   });
@@ -108,9 +108,9 @@ function messageRow(entry, role) {
   const row = el("div", {class: "hub-voice-message", data: {voiceRole: role}});
   if (role === "hub") row.append(el("span", {class: "hub-voice-avatar", attrs: {"aria-hidden": "true"}}, deviceArt("hub")));
   const speaker = role === "user" ?
-    (entry.basis === "nlp" ? localize("NLP 요청 문장", "NLP request text") : localize("사용자 · 인식문", "User · Transcription")) :
-    localize("허브 · 응답 문구", "Hub · Reply text");
-  const meta = el("div", {class: "hub-voice-message-meta", text: speaker + " · "});
+    (entry.basis === "nlp" ? localize("NLP 요청 문장", "NLP request text") : localize("사용자 / 인식문", "User / Transcription")) :
+    localize("허브 / 응답 문구", "Hub / Reply text");
+  const meta = el("div", {class: "hub-voice-message-meta", text: speaker + " / "});
   meta.append(timeNode(entry.event.ts));
   row.append(el("div", {class: "hub-voice-message-body"}, meta, el("p", {class: "hub-voice-bubble", text: entry.text})));
   return row;
@@ -118,7 +118,7 @@ function messageRow(entry, role) {
 
 function systemRow(record) {
   const category = record.kind === "music" ? localize("멜론", "Melon") : localize("허브 음성 재생", "Hub voice playback");
-  const meta = el("div", {class: "hub-voice-message-meta", text: category + " · "});
+  const meta = el("div", {class: "hub-voice-message-meta", text: category + " / "});
   meta.append(timeNode(record.ts));
   const content = el("div", {class: "hub-voice-system-body"}, meta, el("h4", {text: englishLabel(record.title)}));
   const description = record.summary ? englishLabel(record.summary) : record.path;
@@ -142,8 +142,8 @@ function recordCard(record) {
       if (record.playback?.length) {
         const completed = record.playback.filter(item => item.title.includes("완료")).length;
         const requests = record.playback.length - completed;
-        if (requests) foot.append(el("span", {class: "hub-voice-pill", text: localize("연결된 TTS 재생 요청 " + displayCount(requests) + "건", "Linked TTS playback requests · " + displayCount(requests))}));
-        if (completed) foot.append(el("span", {class: "hub-voice-pill", text: localize("TTS 재생 완료 로그 " + displayCount(completed) + "건", "TTS playback completions · " + displayCount(completed))}));
+        if (requests) foot.append(el("span", {class: "hub-voice-pill", text: localize("연결된 TTS 재생 요청 " + displayCount(requests) + "건", "Linked TTS playback requests / " + displayCount(requests))}));
+        if (completed) foot.append(el("span", {class: "hub-voice-pill", text: localize("TTS 재생 완료 로그 " + displayCount(completed) + "건", "TTS playback completions / " + displayCount(completed))}));
       }
       card.append(foot);
     }
@@ -169,10 +169,10 @@ function showMore(pageSize = PAGE_SIZE) {
   list.append(batch);
   voice.shown += next.length;
   const total = voice.filtered.length;
-  const prefix = state.mode === "demo" ? localize("내장 샘플 · ", "Built-in sample · ") : "";
+  const prefix = state.mode === "demo" ? localize("내장 샘플 / ", "Built-in sample / ") : "";
   const count = displayCount(total);
   $("hub-voice-count").textContent = prefix + localize(count + "건", count + (total === 1 ? " record" : " records")) +
-    (voice.shown < total ? " · " + localize(displayCount(voice.shown) + "건 표시", displayCount(voice.shown) + " shown") : "");
+    (voice.shown < total ? " / " + localize(displayCount(voice.shown) + "건 표시", displayCount(voice.shown) + " shown") : "");
   $("hub-voice-more").hidden = voice.shown >= total;
 }
 

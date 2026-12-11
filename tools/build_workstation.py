@@ -47,7 +47,7 @@ SHELL = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
-<title>ThinQ ON 로그 분석 · 워크스테이션</title>
+<title>ThinQ ON 로그 분석 / 워크스테이션</title>
 <link rel="icon" href="../../app/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../../app/assets/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../app/assets/css/app.css">
@@ -56,7 +56,7 @@ SHELL = """<!doctype html>
 <body class="ws-body">
 <section id="launch-notice" class="card launch-notice" aria-labelledby="launch-notice-title">
   <span class="app-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg></span>
-  <h1 id="launch-notice-title">ThinQ ON 로그 분석 · 워크스테이션</h1>
+  <h1 id="launch-notice-title">ThinQ ON 로그 분석 / 워크스테이션</h1>
   <p>이 페이지는 프로젝트 폴더를 웹 서버로 열어야 합니다. 파일을 직접 열면 분석 모듈을 불러올 수 없습니다.</p>
   <p>도구 폴더에서 <strong>python tools/serve.py --app . --port 8791</strong> 을 실행한 뒤 <strong>http://127.0.0.1:8791/docs/ui-sketch/</strong> 로 접속하세요.</p>
 </section>
@@ -68,7 +68,7 @@ SHELL = """<!doctype html>
   <span class="ws-brand">ThinQ ON 로그 분석 <small>워크스테이션</small></span>
   <span class="ws-sep" aria-hidden="true"></span>
   <label class="ws-kv">케이스<input id="ws-case" type="text" placeholder="케이스 이름" autocomplete="off" maxlength="80"></label>
-  <label class="ws-kv">조사관<input id="ws-examiner" type="text" placeholder="이름 · 소속" autocomplete="off" maxlength="80"></label>
+  <label class="ws-kv">조사관<input id="ws-examiner" type="text" placeholder="이름 / 소속" autocomplete="off" maxlength="80"></label>
   <span class="ws-spacer"></span>
   <button class="ws-btn" id="load-demo" type="button">샘플 불러오기</button>
   <button class="ws-btn primary" id="pick-top" type="button">로그 추가</button>
@@ -79,7 +79,7 @@ SHELL = """<!doctype html>
 </header>
 
 <div class="ws-evidence" id="ws-evidence" aria-label="증거물 정보">
-  <span class="ws-ev-tag" id="ws-ev-root">증거물 · 로그 없음</span>
+  <span class="ws-ev-tag" id="ws-ev-root">증거물 / 로그 없음</span>
   <label class="ws-field"><span>모델</span><input id="ws-ev-model" class="ws-inline" type="text" placeholder="입력" autocomplete="off" maxlength="60"><span class="ws-src user">조사관 입력</span></label>
   <label class="ws-field"><span>S/N</span><input id="ws-ev-serial" class="ws-inline" type="text" placeholder="입력" autocomplete="off" maxlength="60"><span class="ws-src user">조사관 입력</span></label>
   <div class="ws-field"><span>허브 MAC</span><code id="ws-ev-mac">—</code><span class="ws-src log">로그</span></div>

@@ -60,7 +60,7 @@ const englishLabels = new Map([
   ["케이스", "Case"],
   ["조사관", "Examiner"],
   ["케이스 이름", "Case name"],
-  ["이름 · 소속", "Name · organization"],
+  ["이름 / 소속", "Name / organization"],
   ["모델", "Model"],
   ["허브 MAC", "Hub MAC"],
   ["파일 수정", "File modified"],
@@ -75,7 +75,7 @@ const englishLabels = new Map([
   ["입력", "Enter"],
   ["증거물 정보", "Evidence information"],
   ["증거 소스와 기기", "Evidence sources and devices"],
-  ["ThinQ ON 로그 분석 · 워크스테이션", "ThinQ ON Log Analysis · Workstation"],
+  ["ThinQ ON 로그 분석 / 워크스테이션", "ThinQ ON Log Analysis / Workstation"],
   ["선택한 기록을 북마크에 추가", "Bookmark the selected record"],
   ["표시 중인 표를 CSV로 저장", "Save the visible table as CSV"],
   ["샘플 불러오기", "Load sample"],
@@ -129,11 +129,11 @@ const englishLabels = new Map([
   ["동일 상태값의 Homey 도어 센서 콜백", "Homey door sensor callback with the same state"],
   ["도어 센서 Matter 속성 보고", "Door sensor Matter attribute report"],
   ["도어 센서 관련 Matter 속성 보고", "Matter attribute report associated with a door sensor"],
-  ["동일 세션·구독의 도어 센서 콜백 대조", "Door sensor callback matched through the same Matter session and subscription"],
+  ["동일 세션/구독의 도어 센서 콜백 대조", "Door sensor callback matched through the same Matter session and subscription"],
   ["동일 구독의 도어 센서 콜백 대조", "Door sensor association from callbacks in the same subscription"],
   ["Matter 보안 세션 노드 ID", "Matter secure session node ID"],
   ["Matter 로컬 세션 ID", "Matter local session ID"],
-  ["Matter 보안 세션 노드·LSID 원문", "Matter secure session node and LSID source"],
+  ["Matter 보안 세션 노드/LSID 원문", "Matter secure session node and LSID source"],
   ["같은 Matter 노드 세션 연결", "Session connection for the same Matter node"],
   ["구독 요청의 Boolean State 경로", "Boolean State path in the subscription request"],
   ["Matter ReadClient 구독 시작", "Matter ReadClient subscription start"],
@@ -182,7 +182,7 @@ const englishLabels = new Map([
   ["자동", "Auto"],
   ["자동 연도는 파일 수정 시점을 참고합니다. 명시된 시각을 우선하고 결과는 한국 시간(KST)으로 표시합니다.", "Automatic year selection uses the file modification date. Explicit timestamps take precedence. Results use Korea Standard Time (KST)."],
   ["수집 기준보다 뒤인 외부 시각", "Outer timestamp later than the capture reference"],
-  ["재부팅·시계 보정 전 외부 시각", "Outer timestamp before reboot clock correction"],
+  ["재부팅/시계 보정 전 외부 시각", "Outer timestamp before reboot clock correction"],
   ["분석 파일", "Source files"],
   ["비우기", "Clear"],
   ["스마트홈 로그 분석", "Smart home log analysis"],
@@ -306,7 +306,7 @@ const englishLabels = new Map([
   ["불러온 로그에서 이벤트 선택", "Select events from imported logs"],
   ["출처 파일", "Source file"], ["모든 분석 파일", "All source files"],
   ["발견된 이벤트 유형", "Detected event types"], ["발견된 유형", "Detected types"],
-  ["실제 기록 선택", "Select a log record"], ["기록 선택 · 최신순", "Records · Newest first"],
+  ["실제 기록 선택", "Select a log record"], ["기록 선택, 최신순", "Records / Newest first"],
   ["선택한 기준 기록", "Selected reference record"],
   ["타임라인 보기", "View timeline"], ["선택 해제", "Clear selection"],
   ["검색어 또는 요청 ID", "Search term or request ID"],
@@ -346,15 +346,15 @@ const englishLabels = new Map([
   ["허브 기기 상태 질의 기록", "Hub device status query record"],
   ["냉장고 온도 설정", "Refrigerator temperature setting"], ["진동 센서 기록", "Vibration sensor record"],
   ["도어 센서 상태", "Door sensor state"], ["냉장고 문 상태", "Refrigerator door state"],
-  ["문 열림·닫힘 기록", "Door open and close records"], ["기기 등록·페어링", "Device registration and pairing"],
+  ["문 열림/닫힘 기록", "Door open and close records"], ["기기 등록/페어링", "Device registration and pairing"],
   ["기기 상태 보고", "Device state report"], ["허브 음성 명령", "Hub voice command"],
   ["블루투스 연결 상태", "Bluetooth connection state"], ["블루투스 미디어 재생", "Bluetooth media playback"],
   ["블루투스 로그", "Bluetooth log"], ["허브 음성 로그", "Hub voice log"],
   ["Matter 로그", "Matter log"], ["Thread 로그", "Thread log"], ["Zigbee 로그", "Zigbee log"],
-  ["Matter·Thread·Zigbee 통합 로그", "Combined Matter, Thread, and Zigbee log"],
+  ["Matter/Thread/Zigbee 통합 로그", "Combined Matter, Thread, and Zigbee log"],
   ["MQTT 브로커 로그", "MQTT broker log"], ["Homey 프로세스 로그", "Homey process log"],
   ["Insights 상태 기록", "Insights state record"], ["휴대폰 앱 로그", "Phone app log"],
-  ["펌웨어·장치 점검 로그", "Firmware and device health log"], ["커널 로그", "Kernel log"],
+  ["펌웨어/장치 점검 로그", "Firmware and device health log"], ["커널 로그", "Kernel log"],
   ["시스템 로그", "System log"], ["앱 실행 로그", "App runtime log"],
   ["무선 프로세서 로그", "Radio processor log"], ["기타 로그", "Other logs"],
   ["앱 제어 요청", "App control request"], ["자동화 제어 요청", "Automation control request"],
@@ -362,7 +362,7 @@ const englishLabels = new Map([
   ["앱의 프라이버시 모드 제어 요청", "App request to change privacy mode"],
   ["같은 설정값의 LAN 발행 경로", "LAN publish route for the same setting"],
   ["LAN 제어 전송 대상", "LAN control destination"],
-  ["동일 기기·설정값의 상태 보고", "State report for the same device and value"],
+  ["동일 기기/설정값의 상태 보고", "State report for the same device and value"],
   ["앱 발행 성공 콜백", "App publish success callback"],
   ["홈카메라 프라이버시 모드", "Home camera privacy mode"],
   ["켜기", "Turn on"], ["끄기", "Turn off"],
@@ -448,7 +448,7 @@ const englishLabels = new Map([
   ["미지원 (skip unsupported)", "Unsupported (skip unsupported)"],
   ["휴대폰 WebSocket 수신 프레임", "Phone WebSocket receive frame"],
   ["휴대폰 앱 로컬 상태 처리 로그", "Phone app local state processing log"],
-  ["허브의 동일 메시지 ID·기기 ID·상태값 원문", "Hub record with the same message ID, device ID, and state"],
+  ["허브의 동일 메시지 ID/기기 ID/상태값 원문", "Hub record with the same message ID, device ID, and state"],
   ["허브의 동일 기기 상태 전달 호출", "Hub state forwarding call for the same device"],
   ["광고된 서비스 주소", "Advertised service address"], ["mDNS 응답 출발지", "mDNS response source"],
   ["할당된 주소", "Assigned address"], ["RTC 로컬 주소", "Local RTC address"], ["RTC 상대 주소", "Peer RTC address"],
@@ -461,7 +461,7 @@ const englishLabels = new Map([
   ["트레이스 ID", "Trace ID"], ["세션 ID", "Session ID"], ["대화 ID", "Conversation ID"],
   ["상호작용 ID", "Interaction ID"], ["이벤트 ID", "Event ID"], ["명령 ID", "Command ID"],
   ["선택한 원본 기록", "Selected source record"], ["공통", "Shared"],
-  ["다른 파일 · 시간 근접", "Other file · Close in time"], ["같은 파일 · 시간 근접", "Same file · Close in time"],
+  ["다른 파일 / 시간 근접", "Other file / Close in time"], ["같은 파일 / 시간 근접", "Same file / Close in time"],
   ["상태", "Status"], ["센서", "Sensor"], ["음성", "Voice"], ["자동화", "Automation"],
   ["미디어", "Media"], ["시스템", "System"], ["로그", "Log"],
   ["바이너리 저널입니다. journalctl -o json 출력 파일을 선택하세요.", "Binary journal. Choose a file exported with journalctl -o json."],
@@ -487,12 +487,12 @@ const englishLabels = new Map([
   ["허브 Thread IPv6 UDP 송신", "Hub Thread IPv6 UDP send"], ["허브 Thread IPv6 UDP 수신", "Hub Thread IPv6 UDP receive"],
   ["냉장고 상태 수신", "Refrigerator state received"],
   // Hub voice feed
-  ["음성 인식문 · ASR Result", "Transcribed utterance · ASR Result"],
-  ["요청·응답 문구 · NLP", "Request and reply text · NLP"],
-  ["요청 문구 · NLP userText", "Request text · NLP userText"],
-  ["허브 응답 문구 · NLP TTS", "Hub reply text · NLP TTS"],
-  ["요청 해석 · NLP", "Request interpretation · NLP"],
-  ["CLIP에서 처리한 동일 응답 문구 · LG Text", "Matching CLIP reply text · LG Text"],
+  ["음성 인식문 / ASR Result", "Transcribed utterance / ASR Result"],
+  ["요청/응답 문구 / NLP", "Request and reply text / NLP"],
+  ["요청 문구 / NLP userText", "Request text / NLP userText"],
+  ["허브 응답 문구 / NLP TTS", "Hub reply text / NLP TTS"],
+  ["요청 해석 / NLP", "Request interpretation / NLP"],
+  ["CLIP에서 처리한 동일 응답 문구 / LG Text", "Matching CLIP reply text / LG Text"],
   ["CLIP의 TTS 수신 기록", "CLIP TTS receipt"],
   ["같은 경로의 합성음 WAV 생성", "Synthesized WAV created at the same path"],
   ["허브 TTS 재생 요청", "Hub TTS playback request"], ["허브 TTS 재생 완료 로그", "Hub TTS playback completion log"],
@@ -516,18 +516,18 @@ const englishLabels = new Map([
   ["Zigbee 송신 노드", "Zigbee sender node"], ["Zigbee 상대 노드", "Zigbee peer node"],
   ["Thread 멀티캐스트 주소", "Thread multicast address"],
   ["Thread 출발지", "Thread source"], ["Thread 목적지", "Thread destination"],
-  ["제어 의도 · 허브 응답 문구", "Control intent · hub reply text"],
-  ["실행·통신 공통 근거", "Shared by execution and communication records"],
+  ["제어 의도 / 허브 응답 문구", "Control intent / hub reply text"],
+  ["실행/통신 공통 근거", "Shared by execution and communication records"],
   ["실행 기록 근거", "Execution evidence"], ["통신 기록 근거", "Communication evidence"],
   ["현재 원문", "Current source log line"],
   ["테이블", "Table"], ["문", "Door"],
 ]);
 
 const prefixes = [
-  ["멜론 · ", "Melon · "],
-  ["음성 요청에서 인식된 아티스트 · ", "Artist recognized in the voice request · "],
-  ["음성 요청에서 인식된 곡 · ", "Track recognized in the voice request · "],
-  ["허브 TTS 재생 요청 · ", "Hub TTS playback request · "],
+  ["멜론 / ", "Melon / "],
+  ["음성 요청에서 인식된 아티스트 / ", "Artist recognized in the voice request / "],
+  ["음성 요청에서 인식된 곡 / ", "Track recognized in the voice request / "],
+  ["허브 TTS 재생 요청 / ", "Hub TTS playback request / "],
 ];
 
 /** Translate a Korean engine/UI label for display. Returns the input unchanged in Korean mode or when unknown. */
@@ -539,11 +539,11 @@ export function uiLabel(value) {
   }
   const ignored = /^(\S+)줄 제외$/.exec(value);
   if (ignored) return ignored[1] + " lines skipped";
-  const duplicate = /^동일 내용 · (.*)과 함께 표시$/.exec(value);
-  if (duplicate) return "Identical content · grouped with " + duplicate[1];
-  if (value.includes(" · ")) return value.split(" · ").map(uiLabel).join(" · ");
+  const duplicate = /^동일 내용, (.*)과 함께 표시$/.exec(value);
+  if (duplicate) return "Identical content / grouped with " + duplicate[1];
+  if (value.includes(" / ")) return value.split(" / ").map(uiLabel).join(", ");
   const deviceMode = /^(홈카메라 프라이버시 모드) (켜기|끄기)$/.exec(value);
-  if (deviceMode) return uiLabel(deviceMode[1]) + " · " + uiLabel(deviceMode[2]);
+  if (deviceMode) return uiLabel(deviceMode[1]) + " / " + uiLabel(deviceMode[2]);
   const matterNode = /^Matter 노드 ID \(Fabric (.*)$/.exec(value);
   if (matterNode) return "Matter node ID (Fabric " + matterNode[1];
   const fabric = /^Fabric Index$/.exec(value);
@@ -553,16 +553,16 @@ export function uiLabel(value) {
 
 export const hasLabel = value => englishLabels.has(value);
 
-/** Translate "연도 2026 · 시간대 UTC+00:00 가정" style assumptions. */
+/** Translate "연도 2026 / 시간대 UTC+00:00 가정" style assumptions. */
 export function displayTimeAssumption(value) {
-  const components = value.replace(/ 가정$/, "").split(" · ");
-  const english = components.map(component => component.replace(/^연도 /, "year ").replace(/^시간대 /, "time zone ")).join(" · ");
+  const components = value.replace(/ 가정$/, "").split(" / ");
+  const english = components.map(component => component.replace(/^연도 /, "year ").replace(/^시간대 /, "time zone ")).join(", ");
   return localize(value, "Assumed " + english);
 }
 
 export function displayMatchReason(reason) {
   if (typeof reason === "string" && reason.startsWith("공통 ")) {
-    return localize(reason, "Shared " + reason.slice(3).split(" · ").map(uiLabel).join(" · "));
+    return localize(reason, "Shared " + reason.slice(3).split(" / ").map(uiLabel).join(", "));
   }
   return uiLabel(reason);
 }

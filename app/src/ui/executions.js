@@ -117,7 +117,7 @@ function renderExecutionDetail(record) {
   const summary = el("div", {class: "detail-summary"}, deviceArt(record.device),
     el("div", {class: "record-body"},
       el("h3", {text: uiLabel(record.title)}),
-      el("span", {class: "record-meta", text: deviceName(record.device) + " · " + formatDateTime(record.ts)}),
+      el("span", {class: "record-meta", text: deviceName(record.device) + " / " + formatDateTime(record.ts)}),
       executionTags(record)));
   panel.append(summary);
   const ids = executionIdentifiers(record);
@@ -132,7 +132,7 @@ function renderExecutionDetail(record) {
   const linked = candidates.find(item => item.stage === "reported") || candidates[0];
   if (linked) {
     const label = localize("관련 통신 기록 보기", "View related communication record");
-    addEvidenceAction(panel, inAnalysisDay(linked.ts) ? label : label + " · " + dayLabel(dayFor(linked.ts)), () => openCommunicationRecord(linked));
+    addEvidenceAction(panel, inAnalysisDay(linked.ts) ? label : label + " / " + dayLabel(dayFor(linked.ts)), () => openCommunicationRecord(linked));
   }
   appendEvidence(panel, record.evidence, "execution");
 }
@@ -141,7 +141,7 @@ function renderControlTimeline() {
   const host = $("control-timeline-list");
   const records = ui.filtered;
   const visible = records.slice(-ui.timelineLimit);
-  $("control-timeline-note").textContent = visible.length ? localize("이전 → 이후 · KST", "Oldest → newest · KST") : "";
+  $("control-timeline-note").textContent = visible.length ? localize("이전 → 이후 / KST", "Oldest → newest / KST") : "";
   $("control-timeline-more").hidden = visible.length >= records.length;
   host.replaceChildren();
   if (!visible.length) {

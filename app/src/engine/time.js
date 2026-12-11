@@ -67,7 +67,7 @@ export function makeTime(year, month, day, hour, minute, second, fraction, zone,
   return {
     ts: utc - offset * 60_000,
     ...(yearInferred ? {yearInferred: true} : {}),
-    timeAssumption: assumptions.length ? assumptions.join(" · ") + " 가정" : "",
+    timeAssumption: assumptions.length ? assumptions.join(", ") + " 가정" : "",
   };
 }
 
@@ -173,7 +173,7 @@ export function reviewHubWallTimes(events, name, {offsetMinutes, reference, auto
       after.firstTime - before.lastTime <= day;
     const earlierDeviceClock = period.earlierClock && (clip || period.boot);
     if (!bootBetweenKnownTimes && !earlierDeviceClock) continue;
-    for (const event of period.items) if (event.yearInferred) event.clockUnresolved = "재부팅·시계 보정 전 외부 시각";
+    for (const event of period.items) if (event.yearInferred) event.clockUnresolved = "재부팅/시계 보정 전 외부 시각";
     if (kernel) after.items[0].kernelClockBoundary = true;
   }
 }

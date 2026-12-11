@@ -236,10 +236,10 @@ export function buildTimelineMatches(events, query, options = {}) {
       }
       if (sharedAnchor) {
         const kinds = [...new Set(sharedIds.map(id => id.label))];
-        rows.push(makeRow(record, "identifier", "공통 " + kinds.join(" · "), sharedAnchor, sharedIds));
+        rows.push(makeRow(record, "identifier", "공통 " + kinds.join(", "), sharedAnchor, sharedIds));
       } else if (options.includeNearby === true) {
         const differentSource = sourceKey(record.event) !== sourceKey(candidate.event);
-        rows.push(makeRow(record, "nearby", differentSource ? "다른 파일 · 시간 근접" : "같은 파일 · 시간 근접", candidate));
+        rows.push(makeRow(record, "nearby", differentSource ? "다른 파일 / 시간 근접" : "같은 파일 / 시간 근접", candidate));
       }
     }
   }

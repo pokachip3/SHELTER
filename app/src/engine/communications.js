@@ -853,7 +853,7 @@ export function buildCommunicationRecords(events, sources = []) {
     record.evidence.push({...evidence(frame, "휴대폰 WebSocket 수신 프레임"), lineOrigin: "phone"},
       {...evidence(handled, "휴대폰 앱 로컬 상태 처리 로그"), lineOrigin: "phone"});
     if (hub) {
-      record.evidence.push({...evidence(hub.event, "허브의 동일 메시지 ID·기기 ID·상태값 원문"), lineOrigin: "hub"},
+      record.evidence.push({...evidence(hub.event, "허브의 동일 메시지 ID/기기 ID/상태값 원문"), lineOrigin: "hub"},
         {...evidence(hub.send, "허브의 동일 기기 상태 전달 호출"), lineOrigin: "hub"});
     }
   }
@@ -1024,7 +1024,7 @@ export function linkMatterSubscriptionProof(records, events) {
     const end = state.sessions.filter(item => item.row.event.ts > accepted.event.ts &&
       (item.current || item.closed?.[1] === session[3])).reduce((next, item) => Math.min(next, item.row.event.ts), Infinity);
     const evidence = [
-      [start, "Matter 보안 세션 노드·LSID 원문"], [chosenPeer.row, "같은 Matter 노드 세션 연결"],
+      [start, "Matter 보안 세션 노드/LSID 원문"], [chosenPeer.row, "같은 Matter 노드 세션 연결"],
       [requested.row, "구독 요청의 Boolean State 경로"], [client, "Matter ReadClient 구독 시작"],
       [report, "구독의 최초 Matter 속성 보고"], [sub, "최초 보고의 Matter 구독 ID"],
       [clientWaiting.row, "동일 ReadClient 구독 응답 대기"], [response.row, "Matter 구독 응답 원문"],
@@ -1086,7 +1086,7 @@ export function linkMatterSubscriptionProof(records, events) {
       const isKnown = record.device === "contact" && record.identifier === identity;
       if (!isKnown && record.device !== "unknown") continue;
       const kind = setup ? "session-confirmed" : "callback-context";
-      const description = setup ? "동일 세션·구독의 도어 센서 콜백 대조" : "동일 구독의 도어 센서 콜백 대조";
+      const description = setup ? "동일 세션/구독의 도어 센서 콜백 대조" : "동일 구독의 도어 센서 콜백 대조";
       if (!isKnown) {
         record.device = "contact";
         record.title = setup ? "도어 센서 Matter 속성 보고" : "도어 센서 관련 Matter 속성 보고";

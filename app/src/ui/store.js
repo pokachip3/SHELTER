@@ -204,8 +204,8 @@ async function readAndParse(source, opts, aliases) {
 function populate(source, parsed, opts) {
   source.parsedCount = parsed.events.length;
   source.ignoredSamples = parsed.ignoredSamples;
-  source.formats = Object.keys(parsed.formats || {}).join(" · ");
-  if (parsed.ignored > 0) source.notice = [source.notice, displayCount(parsed.ignored) + "줄 제외"].filter(Boolean).join(" · ");
+  source.formats = Object.keys(parsed.formats || {}).join(", ");
+  if (parsed.ignored > 0) source.notice = [source.notice, displayCount(parsed.ignored) + "줄 제외"].filter(Boolean).join(", ");
   if (!parsed.events.length) {
     source.error = parsed.ignored > 0 ? "지원하는 시간표기를 찾지 못했습니다." : "내용이 비어 있습니다.";
     return;
@@ -250,7 +250,7 @@ export async function indexAll() {
         source.ignoredSamples = prior.ignoredSamples;
         source.unresolvedTimes = prior.unresolvedTimes;
         source.formats = prior.formats;
-        source.notice = "동일 내용 · " + prior.name + "과 함께 표시";
+        source.notice = "동일 내용, " + prior.name + "과 함께 표시";
       } else {
         source.notice = result.signal;
         populate(source, result.parsed, opts);

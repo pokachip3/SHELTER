@@ -92,7 +92,7 @@ function scheduleOverlay() {
 function syncObject(button, item) {
   const role = itemRoleLabel(item);
   const name = itemDisplayName(item);
-  const title = name === role ? role : name + " · " + role;
+  const title = name === role ? role : name + " / " + role;
   button.dataset.sceneAngle = String(item.angle);
   button.setAttribute("aria-label", title);
   button.title = title;
@@ -759,17 +759,17 @@ function describeStep(step) {
     const action = privacy && stage === "reported" ? (privacy[1] === "true" ? localize("프라이버시 모드 켜짐", "Privacy mode on") : localize("프라이버시 모드 꺼짐", "Privacy mode off")) : "";
     const label = stage === "reported" ? localize("기기 상태 수신", "Device status received") : stage === "received" ? localize("통신 수신", "Traffic received") : localize("통신 송신", "Traffic sent");
     const observation = protocol === "lan" && stage === "reported" ? localize("ThinQ 앱 로그에 홈카메라의 로컬 상태 보고가 기록됐습니다.", "The ThinQ app logged a local status report from the home camera.")
-      : protocol === "thread" ? localize("Thread 로그에 IPv6 출발지·목적지가 기록됐습니다.", "The Thread log records the IPv6 source and destination.")
+      : protocol === "thread" ? localize("Thread 로그에 IPv6 출발지/목적지가 기록됐습니다.", "The Thread log records the IPv6 source and destination.")
       : protocol === "matter" ? localize("Matter 세션 로그에 보안 메시지 방향이 기록됐습니다.", "The Matter session log records the direction of a secure message.")
       : protocol === "zigbee" ? localize("허브의 Zigbee RX 프레임과 송신 노드가 기록됐습니다.", "The hub logged the Zigbee RX frame and its sender node.")
       : protocol === "websocket" ? (from.device === "hub"
-        ? localize("허브 전송 로그와 앱 수신 로그에서 메시지 ID·기기 ID·상태값이 일치합니다.", "The message ID, device ID, and status match between the hub’s send log and the app’s receive log.")
+        ? localize("허브 전송 로그와 앱 수신 로그에서 메시지 ID/기기 ID/상태값이 일치합니다.", "The message ID, device ID, and status match between the hub’s send log and the app’s receive log.")
         : localize("앱의 로컬 WebSocket에서 상태 메시지 수신이 기록됐습니다.", "The app logged a status message received over a local WebSocket."))
       : localize("ThinQ 앱 로그에 기기로 보낸 LAN 제어가 기록됐습니다.", "The ThinQ app logged a LAN control message sent to the device.");
     return {...base, label, authority: "route", action, observation, route: labels};
   }
   if (protocol) {
-    if (stage === "endpoint") return {...base, label: localize("통신 주소 쌍", "Communication address pair"), authority: "address", observation: localize("로컬·원격 주소가 기록됐습니다. 패킷별 송수신 방향은 미확인입니다.", "The log records local and remote addresses. The direction of individual packets is unknown.")};
+    if (stage === "endpoint") return {...base, label: localize("통신 주소 쌍", "Communication address pair"), authority: "address", observation: localize("로컬/원격 주소가 기록됐습니다. 패킷별 송수신 방향은 미확인입니다.", "The log records local and remote addresses. The direction of individual packets is unknown.")};
     if (stage === "discovery" || stage === "lease") return {...base, authority: "address", observation: stage === "lease" ? localize("기기에 할당된 주소 기록입니다.", "The log records an address assigned to the device.") : localize("기기나 서비스 주소를 확인한 기록입니다.", "The log records a device or service address.")};
     if (protocol === "matter" && (stage === "session" || primary.label === "세션 수립 결과")) {
       return {...base, label: localize("Matter 세션 수립", "Matter session established"), authority: "response", observation: localize("Matter 로그에 보안 세션 수립 결과가 기록됐습니다.", "The Matter log records the secure session establishment result.")};
@@ -799,15 +799,15 @@ function renderRoute(step, route, destination) {
     destination.append(pair);
     if (!route.source || !route.target) {
       const note = step.from.device && step.to.device ? localize("도면에 양쪽 기기를 배치하면 연결선이 표시됩니다.", "Place both devices on the floor plan to show the route.") :
-        localize("송수신 방향 확인 · 도면에 연결할 상대 기기 미식별", "Direction confirmed · peer device unidentified");
+        localize("송수신 방향 확인 / 도면에 연결할 상대 기기 미식별", "Direction confirmed / peer device unidentified");
       destination.append(el("p", {class: "scene-route-coverage", text: note}));
     } else {
       const match = route.typeMatch ? localize("기기 유형 기준", "matched by device type") : localize("식별자 일치", "matched by identifier");
-      destination.append(el("p", {class: "scene-route-coverage", text: localize("도면 연결 · ", "Floor-plan route · ") + match + " · " + itemDisplayName(route.source) + " → " + itemDisplayName(route.target)}));
+      destination.append(el("p", {class: "scene-route-coverage", text: localize("도면 연결 / ", "Floor-plan route / ") + match + " / " + itemDisplayName(route.source) + " → " + itemDisplayName(route.target)}));
     }
   } else {
-    if (step.addressPair) destination.append(el("p", {class: "scene-route-coverage", text: localize("기록된 주소 · ", "Logged addresses · ") + step.addressPair.join(" / ")}));
-    if (route.marked) destination.append(el("p", {class: "scene-route-coverage", text: cueLabel(step.mapEvidence.role) + " · " + itemDisplayName(route.marked)}));
+    if (step.addressPair) destination.append(el("p", {class: "scene-route-coverage", text: localize("기록된 주소 / ", "Logged addresses / ") + step.addressPair.join(" / ")}));
+    if (route.marked) destination.append(el("p", {class: "scene-route-coverage", text: cueLabel(step.mapEvidence.role) + " / " + itemDisplayName(route.marked)}));
   }
 }
 
@@ -819,12 +819,12 @@ function renderTrace(step, detail) {
   const list = el("ol", {class: "scene-flow-list", id: "scene-flow-list"});
   for (const entry of rows) {
     const selected = entry.step.id === step.id;
-    const button = el("button", {type: "button", data: {sceneFlowIndex: String(entry.index)}, title: formatDateTime(entry.step.ts) + " · " + logLabel(entry.relation)});
+    const button = el("button", {type: "button", data: {sceneFlowIndex: String(entry.index)}, title: formatDateTime(entry.step.ts) + " / " + logLabel(entry.relation)});
     if (selected) button.setAttribute("aria-current", "step");
     const description = describeStep(entry.step);
     const label = description.action || description.route || logLabel(entry.step.label);
     button.append(el("time", {text: formatTime(entry.step.ts), attrs: {datetime: isoString(entry.step.ts)}}),
-      el("span", {class: "scene-flow-text"}, el("b", {text: label || description.label}), el("small", {text: (selected ? localize("현재 원문 · ", "Current line · ") : "") + description.label})));
+      el("span", {class: "scene-flow-text"}, el("b", {text: label || description.label}), el("small", {text: (selected ? localize("현재 원문 / ", "Current line / ") : "") + description.label})));
     list.append(el("li", {}, button));
   }
   related.append(list);
@@ -853,19 +853,19 @@ function renderReplayDetail(step) {
   if (description.observation) active.append(el("p", {class: "scene-replay-label", text: description.observation}));
   if (description.quote) active.append(el("blockquote", {}, el("small", {text: description.quoteLabel}), document.createTextNode(description.quote)));
   renderRoute(step, mapRoute(step), active);
-  if (step.identitySource) active.append(el("p", {class: "scene-route-coverage", text: localize("기기 식별 근거 · ", "Device identification evidence · ") + uiLabel(step.identitySource)}));
+  if (step.identitySource) active.append(el("p", {class: "scene-route-coverage", text: localize("기기 식별 근거 / ", "Device identification evidence / ") + uiLabel(step.identitySource)}));
   if (step.protocol === "websocket" && step.directionEvidence?.length) {
-    const subject = step.monitoringSubject ? localize("상태 대상 · ", "Status subject · ") + uiLabel(step.monitoringSubject) + " / " : "";
-    active.append(el("p", {class: "scene-route-coverage", text: subject + localize("앱 처리 · 미지원으로 건너뜀", "App handling · skipped as unsupported")}));
+    const subject = step.monitoringSubject ? localize("상태 대상 / ", "Status subject / ") + uiLabel(step.monitoringSubject) + " / " : "";
+    active.append(el("p", {class: "scene-route-coverage", text: subject + localize("앱 처리 / 미지원으로 건너뜀", "App handling / skipped as unsupported")}));
     const send = step.directionEvidence.find(item => item.label === "허브의 동일 기기 상태 전달 호출");
     const difference = send ? send.event.ts - step.ts : 0;
-    if (difference > 0) active.append(el("p", {class: "scene-route-coverage", text: localize("기기별 기록 시각 차이 · 앱 수신 로그가 허브 전송 호출 로그보다 " + difference + "ms 앞섭니다.", "Device clock difference · the app logged receipt " + difference + " ms before the hub logged its send call.")}));
+    if (difference > 0) active.append(el("p", {class: "scene-route-coverage", text: localize("기기별 기록 시각 차이 / 앱 수신 로그가 허브 전송 호출 로그보다 " + difference + "ms 앞섭니다.", "Device clock difference / the app logged receipt " + difference + " ms before the hub logged its send call.")}));
   }
   const original = step.evidence[0].event;
   const timeBasis = original.timeEvidence || original.timeAssumption;
-  if (timeBasis) active.append(el("p", {class: "scene-route-coverage", text: localize("시각 기준 · ", "Timestamp basis · ") + (original.timeEvidence ? uiLabel(timeBasis) : displayTimeAssumption(timeBasis))}));
+  if (timeBasis) active.append(el("p", {class: "scene-route-coverage", text: localize("시각 기준 / ", "Timestamp basis / ") + (original.timeEvidence ? uiLabel(timeBasis) : displayTimeAssumption(timeBasis))}));
   const source = displaySource(original);
-  active.append(el("span", {class: "scene-source", text: source.path + " · " + lineLabel(original)}));
+  active.append(el("span", {class: "scene-source", text: source.path + " / " + lineLabel(original)}));
   active.append(el("pre", {id: "scene-primary-raw", text: displayRaw(String(original.raw ?? original.message)), tabIndex: 0, attrs: {"aria-label": localize("현재 로그 원문", "Current source log line")}}));
   detail.append(active);
   renderTrace(step, detail);
@@ -915,7 +915,7 @@ function renderStepList() {
   const rows = document.createDocumentFragment();
   for (const [offset, step] of replay.steps.slice(first, first + 6).entries()) {
     const index = first + offset;
-    const button = el("button", {type: "button", data: {sceneStepIndex: String(index)}, title: formatDateTime(step.ts) + " · " + logLabel(step.label || step.title)});
+    const button = el("button", {type: "button", data: {sceneStepIndex: String(index)}, title: formatDateTime(step.ts) + " / " + logLabel(step.label || step.title)});
     const current = replay.started && index === replay.index;
     if (current) button.setAttribute("aria-current", "step");
     button.append(el("span", {class: "scene-step-time", text: formatTime(step.ts)}), el("strong", {class: "scene-step-title", text: describeStep(step).label}));
@@ -928,8 +928,8 @@ function renderStepList() {
 
 function renderPlayback() {
   const total = replay.steps.length;
-  $("scene-replay-count").textContent = total ? localize("재생 이벤트 " + total.toLocaleString(uiLocale()) + "건 · 송수신 확인 " + replay.directionCount.toLocaleString(uiLocale()) + "건 · KST",
-    total.toLocaleString(uiLocale()) + (total === 1 ? " replay event" : " replay events") + " · " + replay.directionCount.toLocaleString(uiLocale()) + " with confirmed direction · KST") :
+  $("scene-replay-count").textContent = total ? localize("재생 이벤트 " + total.toLocaleString(uiLocale()) + "건, 송수신 확인 " + replay.directionCount.toLocaleString(uiLocale()) + "건 / KST",
+    total.toLocaleString(uiLocale()) + (total === 1 ? " replay event" : " replay events") + " / " + replay.directionCount.toLocaleString(uiLocale()) + " with confirmed direction / KST") :
     state.sources.length ? localize("선택한 날짜와 필터에 해당하는 로그가 없습니다.", "No logs match the selected dates and filters.") : localize("로그 파일을 가져오면 재생할 기록이 표시됩니다.", "Import log files to see events to replay.");
   $("simulation-pane").classList.toggle("scene-is-replay", replay.started);
   $("scene-return-edit").hidden = !replay.started;

@@ -55,7 +55,7 @@ function observationPeriod(first, last) {
   if (first === last) return formatDateTime(last);
   const firstDate = formatDate(first);
   const lastDate = formatDate(last);
-  if (firstDate !== lastDate) return localize("최초 ", "First ") + firstDate + localize(" · 마지막 ", " · Last ") + lastDate + " KST";
+  if (firstDate !== lastDate) return localize("최초 ", "First ") + firstDate + localize(" / 마지막 ", " / Last ") + lastDate + " KST";
   return lastDate + " " + formatTime(first) + " ~ " + formatTime(last) + " KST";
 }
 
@@ -108,7 +108,7 @@ function appendFacts(facts, group, title, items, limit, type) {
   function factList(entries) {
     const list = el("ul", {class: "communication-fact-list"});
     for (const item of entries) {
-      const button = drillButton(undefined, {key: group.id + "|" + type + "|" + item.key, label: () => groupName(group) + " · " + factLabel(item.label) + " " + item.value, recordIds: item.recordIds});
+      const button = drillButton(undefined, {key: group.id + "|" + type + "|" + item.key, label: () => groupName(group) + " / " + factLabel(item.label) + " " + item.value, recordIds: item.recordIds});
       if (type === "endpoint") button.dataset.summaryEndpoint = item.value; else button.dataset.summaryIdentifier = item.value;
       button.append(el("span", {class: "communication-fact-content"}, el("span", {class: "communication-fact-kind", text: factLabel(item.label)}), el("code", {text: item.value})),
         el("span", {class: "communication-fact-count", text: displayCount(item.count) + localize("건", item.count === 1 ? " record" : " records")}));
@@ -132,15 +132,15 @@ function summaryCard(group) {
     el("span", {class: "communication-device-total", text: displayCount(group.count) + localize("건", group.count === 1 ? " record" : " records")})));
   const protocols = el("div", {class: "communication-mix"});
   for (const item of group.protocols) {
-    const button = drillButton(protocolName(item.key) + " " + displayCount(item.count), {key: group.id + "|protocol|" + item.key, label: () => groupName(group) + " · " + protocolName(item.key), recordIds: item.recordIds});
+    const button = drillButton(protocolName(item.key) + " " + displayCount(item.count), {key: group.id + "|protocol|" + item.key, label: () => groupName(group) + " / " + protocolName(item.key), recordIds: item.recordIds});
     button.dataset.summaryProtocol = item.key;
     protocols.append(button);
   }
   card.append(protocols);
   const facts = el("div", {class: "communication-device-facts"});
-  appendFacts(facts, group, localize("주소·포트", "Addresses and ports"), prioritizeEndpoints(group.endpoints), 3, "endpoint");
-  appendFacts(facts, group, localize("MAC·식별자", "MAC addresses and identifiers"), [...group.identifiers].sort((a, b) => Number(b.kind === "mac") - Number(a.kind === "mac")), group.endpoints.length ? 1 : 3, "identifier");
-  if (!group.endpoints.length && !group.identifiers.length) facts.append(el("span", {class: "minor", text: localize("주소·식별자 미확인", "No addresses or identifiers found")}));
+  appendFacts(facts, group, localize("주소/포트", "Addresses and ports"), prioritizeEndpoints(group.endpoints), 3, "endpoint");
+  appendFacts(facts, group, localize("MAC/식별자", "MAC addresses and identifiers"), [...group.identifiers].sort((a, b) => Number(b.kind === "mac") - Number(a.kind === "mac")), group.endpoints.length ? 1 : 3, "identifier");
+  if (!group.endpoints.length && !group.identifiers.length) facts.append(el("span", {class: "minor", text: localize("주소/식별자 미확인", "No addresses or identifiers found")}));
   card.append(facts);
   const open = drillButton(localize("기록 보기", "View records"), {key: group.id + "|device", label: () => groupName(group) + localize(" 통신 기록", " communication records"), recordIds: group.recordIds}, "pill");
   open.dataset.summaryRecords = group.id;
@@ -154,14 +154,14 @@ function renderSummary() {
   const knownGroups = summary.filter(group => group.id !== "unknown").length;
   const unknownRecords = summary.find(group => group.id === "unknown")?.count || 0;
   $("communication-summary-count").textContent = summary.length ? displayCount(knownGroups) + localize("개 기기 유형", knownGroups === 1 ? " device type" : " device types") +
-    (unknownRecords ? localize(" · 기기 미확인 " + displayCount(unknownRecords) + "건", " · " + displayCount(unknownRecords) + (unknownRecords === 1 ? " record with unknown device" : " records with unknown devices")) : "") : "";
+    (unknownRecords ? localize(", 기기 미확인 " + displayCount(unknownRecords) + "건", " / " + displayCount(unknownRecords) + (unknownRecords === 1 ? " record with unknown device" : " records with unknown devices")) : "") : "";
   $("communication-show-all").disabled = !summary.length;
   $("communication-total").textContent = displayCount(ui.filtered.length) + localize("개 기록", ui.filtered.length === 1 ? " record" : " records");
   host.replaceChildren();
   if (!summary.length) {
     const message = !state.sources.length ? localize("로그를 불러오면 기기별 통신 요약이 표시됩니다.", "Load logs to see communication summaries by device.") :
       ui.records.length ? localize("선택한 조건에 해당하는 통신 기록이 없습니다.", "No communication records match the selected filters.") :
-        localize("선택한 로그에서 주소·연결·송수신을 식별할 수 있는 기록을 찾지 못했습니다.", "No address, connection, or message transfer records were identified in the selected logs.");
+        localize("선택한 로그에서 주소/연결/송수신을 식별할 수 있는 기록을 찾지 못했습니다.", "No address, connection, or message transfer records were identified in the selected logs.");
     host.append(el("p", {class: "list-empty", text: message}));
     return;
   }
@@ -208,7 +208,7 @@ function renderHistory() {
     return;
   }
   $("communication-history-title").textContent = ui.drill.label();
-  $("communication-history-count").textContent = displayCount(records.length) + localize("건 · 최신순", records.length === 1 ? " record · newest first" : " records · newest first");
+  $("communication-history-count").textContent = displayCount(records.length) + localize("건, 최신순", records.length === 1 ? " record, newest first" : " records, newest first");
   renderList(records);
 }
 
@@ -275,11 +275,11 @@ function renderDetails(record) {
   }
   panel.append(el("div", {class: "detail-summary"}, deviceArt(communicationDevice(record)),
     el("div", {class: "record-body"}, el("h3", {text: uiLabel(record.title)}),
-      el("span", {class: "record-meta", text: recordDeviceName(record) + " · " + formatDateTime(record.ts)}), networkTags(record))));
+      el("span", {class: "record-meta", text: recordDeviceName(record) + " / " + formatDateTime(record.ts)}), networkTags(record))));
   const fields = [
     [localize("출발지", "Source"), record.sourceAddress], [localize("목적지", "Destination"), record.destinationAddress],
     [localize("주소", "Address"), record.address], [localize("포트", "Port"), record.port],
-    [localize("MAC 주소", "MAC address"), record.mac], [localize("기기·세션 ID", "Device or session ID"), record.identifier || record.threadPeer?.identifier],
+    [localize("MAC 주소", "MAC address"), record.mac], [localize("기기/세션 ID", "Device or session ID"), record.identifier || record.threadPeer?.identifier],
     ...(record.details || []).map(item => [uiLabel(item.label), detailValue(item)])
   ].filter(([, value]) => value !== undefined && value !== null && value !== "");
   if (fields.length) {
@@ -290,7 +290,7 @@ function renderDetails(record) {
   const execution = state.analysis.links.executionByCommunication.get(record.id);
   if (execution) {
     const label = localize("연결된 실행 기록 보기", "View linked activity record");
-    addEvidenceAction(panel, inAnalysisDay(execution.ts) ? label : label + " · " + dayLabel(dayFor(execution.ts)), () => openExecutionRecord(execution));
+    addEvidenceAction(panel, inAnalysisDay(execution.ts) ? label : label + " / " + dayLabel(dayFor(execution.ts)), () => openExecutionRecord(execution));
   }
   panel.append(el("div", {class: "list-hdr"}, el("h3", {text: localize("근거 로그", "Evidence logs")})));
   const identityEvidence = record.threadPeer?.evidence || record.zigbeeIdentityEvidence || [];

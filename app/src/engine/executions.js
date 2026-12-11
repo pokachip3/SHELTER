@@ -107,7 +107,7 @@ export function buildExecutionRecords(events) {
       command: ["request", "앱의 프라이버시 모드 제어 요청"],
       route: ["request", "같은 설정값의 LAN 발행 경로"],
       send: ["request", "LAN 제어 전송 대상"],
-      state: ["state", "동일 기기·설정값의 상태 보고"],
+      state: ["state", "동일 기기/설정값의 상태 보고"],
       success: ["response", "앱 발행 성공 콜백"]
     };
     for (const process of byProcess.values()) {
@@ -244,7 +244,7 @@ export function buildExecutionRecords(events) {
         if (response) include(evidence, response);
         evidence.sort((a, b) => a.event.ts - b.event.ts || a.event.line - b.event.line);
         const trackTitle = voiceTrack ? field(voiceTrack.event.raw || "", "track") : "";
-        const title = trackTitle ? "멜론 · " + trackTitle.slice(0, 100) : playAction ? "멜론 음악 재생" : "멜론 음성 명령";
+        const title = trackTitle ? "멜론 / " + trackTitle.slice(0, 100) : playAction ? "멜론 음악 재생" : "멜론 음성 명령";
         result.push({
           ts: evidence[0].event.ts,
           device: "hub",
@@ -589,7 +589,7 @@ export function buildExecutionRecords(events) {
     const paired = linkedAsr.get(item.event);
     const exactVoiceGroup = paired && clipAsrGroups.get(paired);
     let group = exactVoiceGroup || (possible.size === 1 ? possible.values().next().value : null);
-    if (exactVoiceGroup) item.label += " · 같은 CLIP 프로세스의 인식문과 일치";
+    if (exactVoiceGroup) item.label += " / 같은 CLIP 프로세스의 인식문과 일치";
     if (!group) {
       group = {ts, device: "unknown", method: "unknown", utterance: "", refs: new Set(), items: [], triggerOnly: false};
       groups.push(group);

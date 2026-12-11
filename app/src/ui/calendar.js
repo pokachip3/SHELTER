@@ -86,7 +86,7 @@ export function createDatePicker(host, options) {
       const entry = dates.get(day);
       const label = dayLabel(day);
       if (entry) {
-        const description = localize(label + " · " + labelPrefix + " " + displayCount(entry.count) + "건", label + " · " + displayCount(entry.count) + " " + uiLabel(labelPrefix));
+        const description = localize(label + " / " + labelPrefix + " " + displayCount(entry.count) + "건", label + " / " + displayCount(entry.count) + " " + uiLabel(labelPrefix));
         cells.append(el("button", {type: "button", class: "calendar-day", text: String(n), data: {day: String(day), date: label},
           attrs: {"aria-label": description, title: description, "aria-pressed": String(draft.has(day))}}));
       } else {

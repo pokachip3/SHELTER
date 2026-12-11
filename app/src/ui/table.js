@@ -53,7 +53,7 @@ export function tagCell(text, className, data) {
 }
 
 export const RECORD_COLUMNS = {
-  index: ["#", "#"], time: ["시각 (KST · UTC)", "Time (KST · UTC)"], device: ["기기", "Device"], identifier: ["식별자", "Identifier"],
+  index: ["#", "#"], time: ["시각 (KST / UTC)", "Time (KST / UTC)"], device: ["기기", "Device"], identifier: ["식별자", "Identifier"],
   event: ["이벤트", "Event"], method: ["방식", "Method"], status: ["상태", "Status"], protocol: ["프로토콜", "Protocol"],
   stage: ["유형", "Type"], file: ["출처 파일", "Source file"], line: ["행", "Line"]
 };

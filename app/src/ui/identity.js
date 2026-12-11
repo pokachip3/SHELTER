@@ -27,7 +27,7 @@ function originOf(record) {
   const event = record?.evidence?.[0]?.event;
   if (!event) return null;
   const path = displaySource(event).path;
-  return {text: path.split("/").pop() + " · " + lineLabel(event), path: path + " · " + lineLabel(event), event};
+  return {text: path.split("/").pop() + " / " + lineLabel(event), path: path + " / " + lineLabel(event), event};
 }
 
 /** Identifiers first (MAC before others), then addresses in the same priority the communications summary uses. */
@@ -38,7 +38,7 @@ export function identityEntries(group) {
 }
 
 function scopeFor(group, item) {
-  return {key: group.id + "|" + item.type + "|" + item.key, label: () => groupName(group) + " · " + factLabel(item.label) + " " + item.value, recordIds: item.recordIds};
+  return {key: group.id + "|" + item.type + "|" + item.key, label: () => groupName(group) + " / " + factLabel(item.label) + " " + item.value, recordIds: item.recordIds};
 }
 
 function renderDevices() {
@@ -56,7 +56,7 @@ function renderDevices() {
     art.classList.add("device-avatar-small");
     button.append(art,
       el("span", {class: "identity-device-name", text: groupName(group)}),
-      el("span", {class: "identity-device-count", text: localize("식별자 " + displayCount(total), displayCount(total) + (total === 1 ? " identifier" : " identifiers")) + " · " + localize(displayCount(group.count) + "건", displayCount(group.count) + (group.count === 1 ? " record" : " records"))}));
+      el("span", {class: "identity-device-count", text: localize("식별자 " + displayCount(total), displayCount(total) + (total === 1 ? " identifier" : " identifiers")) + ", " + localize("기록 " + displayCount(group.count) + "건", displayCount(group.count) + (group.count === 1 ? " record" : " records"))}));
     button.addEventListener("click", () => { ui.selected = group.id; renderDevices(); renderDetail(); });
     host.append(button);
   }
@@ -79,21 +79,21 @@ function renderDetail() {
   const executions = group.id === group.device ? state.analysis.executions.filter(record => record.device === group.device).length : 0;
   const head = el("div", {class: "identity-head"}, deviceArt(group.device),
     el("div", {class: "record-body"}, el("h3", {text: groupName(group)}),
-      el("span", {class: "record-meta", text: deviceName(group.device) + (group.deviceLabel ? " · " + uiLabel(group.deviceLabel) : "")})));
+      el("span", {class: "record-meta", text: deviceName(group.device) + (group.deviceLabel ? " / " + uiLabel(group.deviceLabel) : "")})));
   host.append(head);
   const meta = el("dl", {class: "identity-meta"});
   const add = (label, value) => meta.append(el("dt", {text: label}), el("dd", {text: value}));
   add(localize("최초 관측", "First seen"), formatDateTime(group.firstTs));
   add(localize("최종 관측", "Last seen"), formatDateTime(group.lastTs));
-  add(localize("관련 기록", "Records"), localize("통신 " + displayCount(group.count) + " · 실행 " + displayCount(executions), displayCount(group.count) + " communication · " + displayCount(executions) + " activity"));
+  add(localize("관련 기록", "Records"), localize("통신 " + displayCount(group.count) + ", 실행 " + displayCount(executions), displayCount(group.count) + " communication, " + displayCount(executions) + " activity"));
   host.append(meta);
 
   const entries = identityEntries(group);
   if (!entries.length) {
-    host.append(el("p", {class: "minor", text: localize("이 기기에서 관측된 주소·식별자가 없습니다.", "No addresses or identifiers were observed for this device.")}));
+    host.append(el("p", {class: "minor", text: localize("이 기기에서 관측된 주소/식별자가 없습니다.", "No addresses or identifiers were observed for this device.")}));
   } else {
     const table = el("table", {class: "identity-table"});
-    table.append(el("thead", {}, el("tr", {}, el("th", {text: localize("식별자", "Identifier")}), el("th", {text: localize("값 · 최초 관측 위치", "Value · first seen at")}), el("th", {class: "cell-num", text: localize("건수", "Count")}))));
+    table.append(el("thead", {}, el("tr", {}, el("th", {text: localize("식별자", "Identifier")}), el("th", {text: localize("값 / 최초 관측 위치", "Value / first seen at")}), el("th", {class: "cell-num", text: localize("건수", "Count")}))));
     const body = el("tbody");
     for (const item of entries) {
       const first = earliestRecord(item);

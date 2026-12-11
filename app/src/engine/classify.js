@@ -263,10 +263,10 @@ export function discoverTimelineEvent(event) {
     return kind("fridge.door", "냉장고 문 상태", 12);
   }
   if (action === "도어 상태 기록" || action === "열림 기록" || action === "닫힘 기록") {
-    return kind("door.state", "문 열림·닫힘 기록", 13);
+    return kind("door.state", "문 열림/닫힘 기록", 13);
   }
   if (/\b(?:commissioning|pairing)\b.{0,32}\b(?:started|completed|failed|success)\b|\bdevice\s+(?:joined|paired|registered)\b|(?:기기|장치)\s*등록\s*(?:완료|실패|시작)/i.test(body)) {
-    return kind("device.join", "기기 등록·페어링", 14);
+    return kind("device.join", "기기 등록/페어링", 14);
   }
   if (action === "상태 보고" || stateReport.test(body)) {
     return kind("device.status", "기기 상태 보고", 15);
@@ -294,7 +294,7 @@ export function discoverTimelineEvent(event) {
   if (/^z3gateway\.log(?:[.-]|$)/.test(file) || /^(?:homey-z3gateway|z3gateway|zigbee2mqtt)(?:[.\s]|$)/.test(service)) {
     return kind("zigbee.log", "Zigbee 로그", 51);
   }
-  if (/^matter-thread-zigbee\.log(?:[.-]|$)/.test(file)) return kind("multiprotocol.log", "Matter·Thread·Zigbee 통합 로그", 53);
+  if (/^matter-thread-zigbee\.log(?:[.-]|$)/.test(file)) return kind("multiprotocol.log", "Matter/Thread/Zigbee 통합 로그", 53);
   if (/^(?:comqtt|mqtt)(?:\.|$)/.test(file) || /^(?:comqtt|mqtt)(?:[.\s]|$)/.test(service)) {
     return kind("mqtt.log", "MQTT 브로커 로그", 52);
   }
@@ -302,7 +302,7 @@ export function discoverTimelineEvent(event) {
     return kind("homey.log", "Homey 프로세스 로그", 54);
   }
   if (event.homeOrigin === "phone") return kind("app.log", "휴대폰 앱 로그", 54);
-  if (/^(?:fota|ota)(?:[.-]|$)/.test(file) || /\/(?:fota_log|fct)\//.test(path)) return kind("maintenance.log", "펌웨어·장치 점검 로그", 57);
+  if (/^(?:fota|ota)(?:[.-]|$)/.test(file) || /\/(?:fota_log|fct)\//.test(path)) return kind("maintenance.log", "펌웨어/장치 점검 로그", 57);
   if (/^(?:kernel|dmesg)(?:\.|$)/.test(file) || /^kernel(?:[.\s]|$)/.test(service)) return kind("kernel.log", "커널 로그", 58);
   if (/^system\.log(?:[.-]|$)/.test(file) || /^(?:systemd|journald|syslog-ng|logcat)(?:[.\s]|$)/.test(service)) {
     return kind("system.log", "시스템 로그", 59);

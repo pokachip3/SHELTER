@@ -72,8 +72,8 @@ export function buildHubVoiceRecords(events) {
     const row = openRecord(item, "conversation");
     if (item.user) row.user = {text: item.user, event: item.event, basis};
     row.replies = [];
-    addEvidence(row, item, basis === "asr" ? "음성 인식문 · ASR Result" :
-      item.reply ? "요청·응답 문구 · NLP" : "요청 문구 · NLP userText");
+    addEvidence(row, item, basis === "asr" ? "음성 인식문 / ASR Result" :
+      item.reply ? "요청/응답 문구 / NLP" : "요청 문구 / NLP userText");
     return {row, first: item, ids: new Map(item.ids), basis};
   }
 
@@ -143,7 +143,7 @@ export function buildHubVoiceRecords(events) {
         for (const [key, value] of item.ids) owner.ids.set(key, value);
         if (item.intent && !owner.row.intent) owner.row.intent = item.intent;
         if (item.reply) {
-          addEvidence(owner.row, item, "허브 응답 문구 · NLP TTS");
+          addEvidence(owner.row, item, "허브 응답 문구 / NLP TTS");
           if (!owner.row.replies.some(reply => reply.text === item.reply)) {
             const reply = {text: item.reply, event: item.event};
             owner.row.replies.push(reply);
@@ -152,7 +152,7 @@ export function buildHubVoiceRecords(events) {
           latestNlp = {item, owner};
           replyProof = receive = created = undefined;
         } else {
-          addEvidence(owner.row, item, "요청 해석 · NLP");
+          addEvidence(owner.row, item, "요청 해석 / NLP");
         }
         continue;
       }
@@ -165,7 +165,7 @@ export function buildHubVoiceRecords(events) {
           near(latestNlp.item, item, 5000, 6);
         if (matchingText && (near(latestNlp.item, item, 3000, 12) || sameTurnBatch)) {
           replyProof = {...item, owner: latestNlp.owner};
-          addEvidence(latestNlp.owner.row, item, "CLIP에서 처리한 동일 응답 문구 · LG Text");
+          addEvidence(latestNlp.owner.row, item, "CLIP에서 처리한 동일 응답 문구 / LG Text");
         }
         continue;
       }
@@ -240,8 +240,8 @@ export function buildHubVoiceMusicRecords(executions, events = []) {
     const parameters = intent && payload(intent.event, "body :")?.parameters;
     const requestedArtist = cleanText(parameters?.artist);
     const requestedSong = cleanText(parameters?.song || parameters?.songName);
-    const summary = requestedArtist ? "음성 요청에서 인식된 아티스트 · " + requestedArtist :
-      requestedSong ? "음성 요청에서 인식된 곡 · " + requestedSong :
+    const summary = requestedArtist ? "음성 요청에서 인식된 아티스트 / " + requestedArtist :
+      requestedSong ? "음성 요청에서 인식된 곡 / " + requestedSong :
       "멜론 앱의 음성 명령 처리 기록";
     const evidence = original.filter(item => item.stage !== "context").sort(chronological);
     const row = {
@@ -250,7 +250,7 @@ export function buildHubVoiceMusicRecords(executions, events = []) {
       endTs: evidence[evidence.length - 1].event.ts,
       kind: "music",
       voiceCommand: true,
-      title: track ? "멜론 · " + track : "멜론 음성 요청",
+      title: track ? "멜론 / " + track : "멜론 음성 요청",
       summary,
       statusLabel: playing ? "재생 상태 보고" : trackRow ? "트랙 변경 기록" : response ? "앱 응답 기록" : "음성 요청 처리",
       ...(track ? {track} : {}),
@@ -322,7 +322,7 @@ export function buildHubVoiceMusicRecords(executions, events = []) {
       ts: event.ts,
       endTs: state?.ts ?? event.ts,
       kind: "music",
-      title: track ? "멜론 · " + track.track : "멜론 재생 상태",
+      title: track ? "멜론 / " + track.track : "멜론 재생 상태",
       summary: track?.next ? "자동 다음 곡 처리와 재생 상태가 기록됐습니다." : "멜론 플레이어가 재생 상태로 바뀐 기록입니다.",
       statusLabel: "플레이어 재생 상태 확인",
       ...(track ? {track: track.track} : {}),

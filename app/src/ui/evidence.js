@@ -57,14 +57,14 @@ export function appendEvidence(panel, evidenceItems, kind) {
     if (evidence.lineOrigin) item.dataset.origin = evidence.lineOrigin;
     item.append(el("strong", {class: "evidence-label", text: uiLabel(evidence.label)}),
       el("span", {class: "evidence-time", text: formatDateTime(event.ts)}),
-      el("span", {class: "evidence-path", text: source.path + " · " + lineLabel(event)}));
+      el("span", {class: "evidence-path", text: source.path + " / " + lineLabel(event)}));
     item.addEventListener("click", () => {
       const opening = item.getAttribute("aria-expanded") !== "true";
       for (const row of list.children) row.setAttribute("aria-expanded", String(opening && row === item));
       rawPanel.hidden = !opening;
       hint.hidden = opening;
       if (!opening) return;
-      location.textContent = source.path + " · " + lineLabel(event) + " · " + formatDateTime(event.ts);
+      location.textContent = source.path + " / " + lineLabel(event) + " / " + formatDateTime(event.ts);
       raw.textContent = displayRaw(String(event.raw ?? event.message));
     });
     list.append(item);
@@ -172,12 +172,12 @@ export function appendHubLogDetails(container, event) {
     container.append(summary);
   }
   if (event.timeEvidence) {
-    container.append(el("p", {text: localize("적용 시각 · ", "Timestamp used · ") + uiLabel(event.timeEvidence) + " · " + event.innerTime}));
+    container.append(el("p", {text: localize("적용 시각 / ", "Timestamp used / ") + uiLabel(event.timeEvidence) + " / " + event.innerTime}));
   }
   if (Number.isFinite(event.headerTs)) {
     const clock = formatDate(event.headerTs) + " " + formatTime(event.headerTs) + " KST";
-    const assumption = event.headerTimeAssumption ? " · " + displayTimeAssumption(event.headerTimeAssumption) : "";
-    container.append(el("p", {text: localize("외부 헤더 시각 · ", "Outer header time · ") + clock + assumption}));
+    const assumption = event.headerTimeAssumption ? " / " + displayTimeAssumption(event.headerTimeAssumption) : "";
+    container.append(el("p", {text: localize("외부 헤더 시각 / ", "Outer header time / ") + clock + assumption}));
   }
   if (event.kernelClockBoundary) {
     container.append(el("p", {text: localize("직전 기록의 외부 시각이 보정된 구간입니다. 해당 원문은 분석 파일의 날짜 미확정 항목에 있습니다.",

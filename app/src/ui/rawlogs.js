@@ -98,7 +98,7 @@ function renderPickerRecords(keepScroll = false) {
     const button = el("button", {type: "button", class: "event-option", data: {eventLine: String(e.line), eventSource: e.fileName}, attrs: {"aria-pressed": String(e === raw.anchorEvent)}});
     const top = el("span", {class: "option-first"},
       el("time", {class: "option-time", text: formatDate(e.ts) + " " + formatTime(e.ts), attrs: {datetime: isoString(e.ts)}}),
-      el("span", {class: "option-source", text: source.name + " · " + lineLabel(e), title: source.path}));
+      el("span", {class: "option-source", text: source.name + " / " + lineLabel(e), title: source.path}));
     const title = el("span", {class: "option-title", text: displayedText(e)});
     title.title = title.textContent;
     button.append(deviceArt(firstDevice(e.homeTargets) || e.homeOrigin || "unknown"), el("span", {class: "option-copy"}, top, title));
@@ -119,7 +119,7 @@ function updatePickedAnchor() {
   $("picked-anchor").hidden = !selected;
   if (!selected) return;
   $("picked-title").textContent = displayedText(selected);
-  $("picked-label").textContent = formatDateTime(selected.ts) + " · " + displaySource(selected).path + " · " + lineLabel(selected);
+  $("picked-label").textContent = formatDateTime(selected.ts) + " / " + displaySource(selected).path + " / " + lineLabel(selected);
 }
 
 function changeMode(mode) {
@@ -206,12 +206,12 @@ function rowElement(row) {
   const title = el("p", {class: "event-title"});
   highlight(title, displayedText(e));
   const origin = displaySource(e);
-  const source = el("div", {class: "event-source", text: origin.path + " · " + lineLabel(e) + (e.service && e.service !== e.fileName ? " · " + e.service : "")});
+  const source = el("div", {class: "event-source", text: origin.path + " / " + lineLabel(e) + (e.service && e.service !== e.fileName ? " / " + e.service : "")});
   const evidence = el("details", {class: "evidence"}, el("summary", {text: localize("원문 보기", "Show original log")}));
   appendHubLogDetails(evidence, e);
   evidence.append(el("pre", {text: displayRaw(e.raw)}));
   if (e.timeAssumption) evidence.append(el("p", {text: displayTimeAssumption(e.timeAssumption)}));
-  if (origin.aliases.length) evidence.append(el("p", {text: localize("동일 사본 ", "Identical copy ") + origin.aliases.join(" · ")}));
+  if (origin.aliases.length) evidence.append(el("p", {text: localize("동일 사본 ", "Identical copy ") + origin.aliases.join(", ")}));
   const identities = el("div", {class: "identity-row"});
   if (e.homeOrigin) identities.append(identityChip(localize("출처", "Source"), deviceName(e.homeOrigin)));
   if (e.homeTargets) identities.append(identityChip(localize("언급", "Mentioned"), mentionedNames(e.homeTargets), true));
@@ -267,14 +267,14 @@ export function renderResults() {
       state.events.length ? localize("파일 선택 상태나 검색어를 확인하세요.", "Check the selected files or the search terms.") : localize("로컬 로그를 추가하거나 샘플로 먼저 확인하세요.", "Add local logs or try the sample data.");
   }
   const sources = active ? visibleSources.size : (result?.sourceCount || 0);
-  const scope = active ? deviceName(raw.device) + " · " : "";
+  const scope = active ? deviceName(raw.device) + ", " : "";
   const picked = raw.mode === "picker" && raw.anchorEvent;
   const matchesLabel = displayCount(n) + localize("개 결과", n === 1 ? " result" : " results");
   const sourcesLabel = displayCount(sources) + localize("개 출처", sources === 1 ? " source" : " sources");
   const chronologicalLabel = displayCount(n) + localize("개 시간순 기록", n === 1 ? " record in chronological order" : " records in chronological order");
-  const anchorHint = raw.mode === "picker" && n ? localize(" · 위에서 기준 기록을 고르세요", " · Select an anchor record above") : "";
-  const anchorRange = picked ? localize("선택 시점 ±", "Anchor ±") + $("window").value + localize("초 · ", " sec · ") : "";
-  $("results-note").textContent = scope + (picked || raw.query ? anchorRange + matchesLabel + " · " + sourcesLabel + " · KST" : chronologicalLabel + " · KST" + anchorHint);
+  const anchorHint = raw.mode === "picker" && n ? localize(", 위에서 기준 기록을 고르세요", ", Select an anchor record above") : "";
+  const anchorRange = picked ? localize("선택 시점 ±", "Anchor ±") + $("window").value + localize("초, ", " sec, ") : "";
+  $("results-note").textContent = scope + (picked || raw.query ? anchorRange + matchesLabel + ", " + sourcesLabel + ", KST" : chronologicalLabel + " / KST" + anchorHint);
   $("event-list").replaceChildren();
   const fragment = document.createDocumentFragment();
   const pivot = picked ? rows.findIndex(row => row.event === picked) : -1;

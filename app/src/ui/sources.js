@@ -27,7 +27,7 @@ function sourceItem(source, inTree) {
   if (source.digest) {
     item.append(el("span", {class: "source-hash", title: "SHA-256 " + source.digest, text: "SHA-256 " + source.digest}));
   }
-  const hint = source.error || [source.formats, source.notice].filter(Boolean).join(" · ");
+  const hint = source.error || [source.formats, source.notice].filter(Boolean).join(", ");
   if (hint) item.append(el("span", {class: "source-remark" + (source.error ? " error" : ""), text: uiLabel(hint)}));
   if (source.ignoredSamples.length) {
     const skipped = el("details", {class: "source-settings"});
@@ -42,7 +42,7 @@ function sourceItem(source, inTree) {
     const count = displayCount(source.unresolvedTimes.length);
     unresolved.append(el("summary", {text: localize("날짜 미확정 원문 " + count + "건", count + " original records with an unresolved date")}));
     const reasons = [...new Set(source.unresolvedTimes.map(event => event.clockUnresolved))];
-    unresolved.append(el("p", {class: "minor", text: reasons.map(uiLabel).join(" · ")}));
+    unresolved.append(el("p", {class: "minor", text: reasons.map(uiLabel).join(", ")}));
     unresolved.addEventListener("toggle", () => {
       if (!unresolved.open || unresolved.querySelector("pre")) return;
       const text = source.unresolvedTimes.map(event => lineLabel(event) + "  " + displayRaw(event.raw)).join("\n");
@@ -80,7 +80,7 @@ function renderTreeNode(node, depth) {
     const summary = el("summary", {},
       el("span", {class: "source-folder", attrs: {"aria-hidden": "true"}}),
       el("span", {class: "source-dir-name", text: dir.name + "/", title: dir.name}),
-      el("span", {class: "source-dir-count", text: displayCount(dir.fileCount) + localize("개 파일 · ", dir.fileCount === 1 ? " file · " : " files · ") + displayCount(dir.records)}));
+      el("span", {class: "source-dir-count", text: displayCount(dir.fileCount) + localize("개 파일, 기록 ", dir.fileCount === 1 ? " file, " : " files, ") + displayCount(dir.records)}));
     details.append(summary, el("div", {class: "source-children"}, renderTreeNode(dir, depth + 1)));
     fragment.append(details);
   }

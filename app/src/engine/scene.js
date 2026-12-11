@@ -31,7 +31,7 @@ export function buildSceneObservations(events) {
     } else if (/^clip(?:\.bin)?$/i.test(service) || /^clip\.log(?:\.\d+)?$/i.test(fileName)) {
       const playback = playRequest.exec(message);
       if (!playback) continue;
-      const title = "허브 TTS 재생 요청 · " + playback[1];
+      const title = "허브 TTS 재생 요청 / " + playback[1];
       observations.push({
         id, ts: event.ts, device: "hub", observation: true, title, statusLabel: "TTS 재생 요청",
         observationRole: "origin",
@@ -250,7 +250,7 @@ export function buildSceneReplay(executions, communications, observations = [], 
     const title = kind === "communication" && record.protocol === "matter" && phase.stage === "discovery"
       ? "Matter 노드 주소 확인" : record.title;
     const label = item.label || title;
-    const executionStatus = item.reply && phase.stage === "intent" ? "제어 의도 · 허브 응답 문구" : EXECUTION_STAGE_LABELS[phase.stage];
+    const executionStatus = item.reply && phase.stage === "intent" ? "제어 의도 / 허브 응답 문구" : EXECUTION_STAGE_LABELS[phase.stage];
     return {
       id: "scene-" + (typeof lineKey === "string" ? lineKey : "event-" + index),
       ts: item.event.ts,
@@ -330,7 +330,7 @@ export function sceneLinkedSteps(step, traceIndex) {
   ).slice(0, 8).map(({step: candidate, index, kinds}) => ({
     step: candidate,
     index,
-    relation: kinds.size === 2 ? "실행·통신 공통 근거" :
+    relation: kinds.size === 2 ? "실행/통신 공통 근거" :
       kinds.has("execution") ? "실행 기록 근거" : "통신 기록 근거"
   }));
   return [...rows, {...current, relation: "현재 원문"}].sort((a, b) => a.index - b.index);

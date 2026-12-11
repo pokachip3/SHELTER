@@ -60,15 +60,15 @@ function renderEvidenceBar() {
   const hashed = sources.filter(source => source.digest).length;
   const modified = sources.map(source => source.input?.lastModified).filter(value => Number.isFinite(value) && value > 0);
   const root = commonRoot(sources);
-  $("ws-ev-root").textContent = !sources.length ? localize("증거물 · 로그 없음", "Evidence · no logs") :
-    state.mode === "demo" ? localize("증거물 · 샘플 로그", "Evidence · sample logs") :
-      localize("증거물 · ", "Evidence · ") + (root || localize("선택한 파일", "selected files"));
+  $("ws-ev-root").textContent = !sources.length ? localize("증거물 / 로그 없음", "Evidence / no logs") :
+    state.mode === "demo" ? localize("증거물 / 샘플 로그", "Evidence / sample logs") :
+      localize("증거물 / ", "Evidence / ") + (root || localize("선택한 파일", "selected files"));
   $("ws-ev-mac").textContent = hubMac() || "—";
   $("ws-ev-capture").textContent = modified.length ? formatDateTime(Math.max(...modified)) : "—";
-  $("ws-ev-files").textContent = sources.length ? displayCount(sources.length) + " · " + displayCount(records) + localize(" 레코드", " records") : "—";
+  $("ws-ev-files").textContent = sources.length ? displayCount(sources.length) + " / " + displayCount(records) + localize(" 레코드", " records") : "—";
   $("ws-ev-hash").textContent = sources.length ? displayCount(hashed) + "/" + displayCount(sources.length) + localize(" 계산", " computed") : "—";
   const zone = state.defaultOffset === 540 ? "KST" : "UTC";
-  $("ws-ev-time").textContent = "KST (UTC+9) · " + localize("누락 연도 ", "missing year ") + (state.defaultYear ?? localize("자동", "auto")) + " · " + localize("누락 시간대 ", "missing zone ") + zone;
+  $("ws-ev-time").textContent = "KST (UTC+9) / " + localize("누락 연도 ", "missing year ") + (state.defaultYear ?? localize("자동", "auto")) + " / " + localize("누락 시간대 ", "missing zone ") + zone;
 }
 
 /* ---- status bar ---- */
@@ -175,9 +175,9 @@ function decorateEvidence(panel) {
   const location = rawPanel.querySelector(".evidence-location");
   const text = raw?.textContent || "";
   if (location && !location.querySelector(".ws-hash")) {
-    const path = location.textContent.split(" · ")[0];
+    const path = location.textContent.split(" / ")[0];
     const source = state.sources.find(item => item.path === path || item.name === path);
-    if (source?.digest) location.append(" · ", el("span", {class: "ws-hash", text: "SHA-256 " + source.digest, title: source.path}));
+    if (source?.digest) location.append(" / ", el("span", {class: "ws-hash", text: "SHA-256 " + source.digest, title: source.path}));
   }
   let box = rawPanel.querySelector(".ws-hex");
   if (box && box.dataset.text === text) return;
