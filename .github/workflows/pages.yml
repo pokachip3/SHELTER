@@ -33,6 +33,10 @@ jobs:
           cp -r app/. _site/
           python tools/build_standalone.py _site/ThinQ_ON_standalone.html
           touch _site/.nojekyll
+          # cache-busting: GitHub Pages serves files with max-age=600, so version the stylesheet and entry module per commit
+          V=${GITHUB_SHA::8}
+          sed -i 's|href="assets/css/app.css"|href="assets/css/app.css?v='"$V"'"|; s|src="src/ui/app.js"|src="src/ui/app.js?v='"$V"'"|' _site/index.html
+          grep -c "app.css?v=$V" _site/index.html
       - uses: actions/configure-pages@v5
         with:
           enablement: true
