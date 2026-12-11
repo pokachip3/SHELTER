@@ -4,10 +4,12 @@ import {localize, onLanguageChange, uiLabel} from "../i18n.js";
 import {$, dayLabel, deviceArt, deviceName, displayCount, el, formatDate, formatDateTime, formatTime, setSelectOptions} from "./dom.js";
 import {addEvidenceAction, appendEvidence, communicationStageName, networkTags, protocolName} from "./evidence.js";
 import {openExecutionRecord} from "./executions.js";
+import {setIdentityDevice} from "./identity.js";
 import {router} from "./router.js";
 import {inAnalysisDay, includeLinkedDay, on, state} from "./store.js";
+import {deviceCell, identifierCell, recordTable, sourceCells, tagCell, textCell, timeCell} from "./table.js";
 
-const PAGE_SIZE = 12;
+const PAGE_SIZE = 20;
 const ui = {records: [], filtered: [], summaries: [], deviceLabels: new Map(), drill: null, page: 0, selectedId: null};
 
 function deviceFilterKey(record) {
@@ -64,7 +66,7 @@ function syncDrill() {
   }
 }
 
-function prioritizeEndpoints(items) {
+export function prioritizeEndpoints(items) {
   const priority = {assigned: 0, advertised: 0, destination: 1, "rtc-peer": 2, "rtc-local": 3, response: 4, observed: 5, listener: 6};
   const ordered = [...items].sort((left, right) => (priority[left.role] ?? 6) - (priority[right.role] ?? 6) || Number(left.scope === "hostname") - Number(right.scope === "hostname"));
   const seen = new Set();
@@ -169,6 +171,11 @@ function renderSummary() {
   syncDrill();
 }
 
+/** Open a set of communication records from another view (device identity panel). */
+export function openCommunicationScope(scope, preferredId = null) {
+  selectDrill(scope, preferredId);
+}
+
 function selectDrill(scope, preferredId = null) {
   ui.drill = scope;
   ui.selectedId = preferredId;
@@ -217,26 +224,45 @@ function renderList(records) {
   $("communication-next").disabled = ui.page + 1 >= totalPages;
   host.replaceChildren();
   if (!page.some(record => record.id === ui.selectedId)) ui.selectedId = page[0]?.id || null;
-  const list = document.createDocumentFragment();
-  for (const record of page) {
-    const button = el("button", {type: "button", class: "record-item", data: {communicationId: record.id, device: communicationDevice(record), protocol: record.protocol, stage: record.stage},
-      attrs: {"aria-pressed": String(record.id === ui.selectedId)}});
-    const endpoint = communicationEndpoint(record);
-    const body = el("div", {class: "record-body"},
-      el("strong", {class: "record-title", text: uiLabel(record.title)}),
-      el("span", {class: "record-meta", text: recordDeviceName(record) + " · " + formatDateTime(record.ts)}));
-    if (endpoint) body.append(el("span", {class: "record-endpoint", text: endpoint}));
-    body.append(networkTags(record));
-    button.append(deviceArt(communicationDevice(record)), body);
-    button.addEventListener("click", () => {
-      ui.selectedId = record.id;
-      for (const row of host.querySelectorAll("[data-communication-id]")) row.setAttribute("aria-pressed", String(row === button));
-      renderDetails(record);
-    });
-    list.append(button);
+  if (page.length) {
+    host.append(recordTable({
+      columns: ["index", "time", "device", "identifier", "event", "protocol", "stage", "file", "line"],
+      rows: page.map((record, offset) => communicationRow(record, ui.page * PAGE_SIZE + offset + 1)),
+      selectedId: ui.selectedId,
+      idOf: record => record.id,
+      dataKey: "communicationId",
+      onSelect(record) {
+        ui.selectedId = record.id;
+        renderDetails(record);
+        setIdentityDevice(record.deviceIdentity || communicationDevice(record));
+      }
+    }));
   }
-  host.append(list);
-  renderDetails(page.find(record => record.id === ui.selectedId));
+  const selected = page.find(record => record.id === ui.selectedId);
+  renderDetails(selected);
+  if (selected) setIdentityDevice(selected.deviceIdentity || communicationDevice(selected));
+}
+
+/** The identifier that best names the counterpart of a communication record. */
+function communicationIdentifier(record) {
+  if (record.identifier) return {label: "", value: String(record.identifier)};
+  if (record.nodeId) return {label: "Matter", value: "0x" + String(record.nodeId).toUpperCase().replace(/^0X/, "")};
+  if (record.mac) return {label: "MAC", value: String(record.mac)};
+  const endpoint = communicationEndpoint(record);
+  return endpoint ? {label: "", value: endpoint} : null;
+}
+
+function communicationRow(record, index) {
+  return {record, cells: [
+    el("td", {class: "cell-num", text: String(index)}),
+    timeCell(record.ts),
+    deviceCell(communicationDevice(record), recordDeviceName(record)),
+    identifierCell(communicationIdentifier(record)),
+    textCell(uiLabel(record.title), "cell-event"),
+    tagCell(protocolName(record.protocol), "tag-protocol", {protocol: record.protocol}),
+    tagCell(communicationStageName(record.stage), "tag-stage", {stage: record.stage}),
+    ...sourceCells(record.evidence?.[0]?.event)
+  ]};
 }
 
 function renderDetails(record) {

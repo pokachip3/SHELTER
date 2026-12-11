@@ -639,6 +639,7 @@ export function buildExecutionRecords(events) {
       ts: group.ts,
       device: group.device,
       method: group.method,
+      identifiers: [...group.refs],
       title: (main.title || "제어 관련 기록").slice(0, 160),
       status, statusLabel, evidence
     };

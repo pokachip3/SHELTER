@@ -37,55 +37,100 @@ function setLoadStatus(message, error = false) {
   node.classList.toggle("error", error);
 }
 
+function sourceItem(source, inTree) {
+  const item = el("div", {class: "source" + (source.error ? " source-disabled" : ""), data: {sourceId: String(source.id)}});
+  const active = el("input", {type: "checkbox", checked: source.enabled, disabled: Boolean(source.error),
+    attrs: {"aria-label": localize(source.path + " 분석 포함", "Include " + source.path + " in analysis")}});
+  active.addEventListener("change", () => setSourceEnabled(source, active.checked));
+  const top = el("label", {class: "source-main"}, active,
+    el("span", {class: "source-name", text: source.name}),
+    el("span", {class: "source-count", text: displayCount(source.parsedCount)}));
+  item.append(top);
+  if (!inTree && source.path !== source.name) item.append(el("span", {class: "source-dir", text: source.path, title: source.path}));
+  if (source.digest) {
+    item.append(el("span", {class: "source-hash", title: "SHA-256 " + source.digest, text: "SHA-256 " + source.digest.slice(0, 12) + "…" + source.digest.slice(-6)}));
+  }
+  const hint = source.error || [source.formats, source.notice].filter(Boolean).join(" · ");
+  if (hint) item.append(el("span", {class: "source-remark" + (source.error ? " error" : ""), text: uiLabel(hint)}));
+  if (source.ignoredSamples.length) {
+    const skipped = el("details", {class: "source-settings"});
+    skipped.append(el("summary", {text: localize("시간축 제외 줄 예시", "Sample lines outside the timeline")}));
+    for (const sample of source.ignoredSamples) {
+      skipped.append(el("p", {class: "source-remark"}, el("strong", {text: localize(sample.line + "행 ", "Line " + sample.line + " ")}), el("code", {text: displayRaw(sample.raw)})));
+    }
+    item.append(skipped);
+  }
+  if (source.unresolvedTimes.length) {
+    const unresolved = el("details", {class: "source-settings", data: {unresolvedClock: ""}});
+    const count = displayCount(source.unresolvedTimes.length);
+    unresolved.append(el("summary", {text: localize("날짜 미확정 원문 " + count + "건", count + " original records with an unresolved date")}));
+    const reasons = [...new Set(source.unresolvedTimes.map(event => event.clockUnresolved))];
+    unresolved.append(el("p", {class: "minor", text: reasons.map(uiLabel).join(" · ")}));
+    unresolved.addEventListener("toggle", () => {
+      if (!unresolved.open || unresolved.querySelector("pre")) return;
+      const text = source.unresolvedTimes.map(event => lineLabel(event) + "  " + displayRaw(event.raw)).join("\n");
+      unresolved.append(el("pre", {text}));
+    });
+    item.append(unresolved);
+  }
+  if (!source.sample && (!source.error || source.ignoredSamples.length)) item.append(timeOverride(source));
+  return item;
+}
+
+/** Group sources by the directories in their relative paths (folder drop or directory picker). */
+function sourceTree(sources) {
+  const makeNode = name => ({name, dirs: new Map(), files: [], records: 0, fileCount: 0});
+  const root = makeNode("");
+  for (const source of sources) {
+    const parts = String(source.path).replace(/\\/g, "/").split("/").filter(Boolean);
+    let node = root;
+    node.records += source.parsedCount;
+    node.fileCount++;
+    for (const dir of parts.slice(0, -1)) {
+      if (!node.dirs.has(dir)) node.dirs.set(dir, makeNode(dir));
+      node = node.dirs.get(dir);
+      node.records += source.parsedCount;
+      node.fileCount++;
+    }
+    node.files.push(source);
+  }
+  return root;
+}
+
+function renderTreeNode(node, depth) {
+  const fragment = document.createDocumentFragment();
+  for (const dir of [...node.dirs.values()].sort((a, b) => a.name.localeCompare(b.name))) {
+    const details = el("details", {class: "source-dir-node", open: true});
+    const summary = el("summary", {},
+      el("span", {class: "source-folder", attrs: {"aria-hidden": "true"}}),
+      el("span", {class: "source-dir-name", text: dir.name + "/", title: dir.name}),
+      el("span", {class: "source-dir-count", text: displayCount(dir.fileCount) + localize("개 파일 · ", dir.fileCount === 1 ? " file · " : " files · ") + displayCount(dir.records)}));
+    details.append(summary, el("div", {class: "source-children"}, renderTreeNode(dir, depth + 1)));
+    fragment.append(details);
+  }
+  for (const source of [...node.files].sort((a, b) => a.name.localeCompare(b.name))) fragment.append(sourceItem(source, true));
+  return fragment;
+}
+
 export function renderSources() {
   const host = $("source-list");
   host.replaceChildren();
-  const openSettings = new Set();
   $("source-total").textContent = state.sources.length ? displayCount(state.sources.length) + localize("개", state.sources.length === 1 ? " file" : " files") : "";
   $("clear-files").disabled = state.busy || !state.sources.length;
   if (!state.sources.length) {
     host.append(el("p", {class: "minor", text: localize("분석 파일을 선택하면 여기에 표시됩니다.", "Selected files will appear here.")}));
     return;
   }
-  const list = document.createDocumentFragment();
-  for (const source of state.sources) {
-    const item = el("div", {class: "source" + (source.error ? " source-disabled" : ""), data: {sourceId: String(source.id)}});
-    const active = el("input", {type: "checkbox", checked: source.enabled, disabled: Boolean(source.error),
-      attrs: {"aria-label": localize(source.path + " 분석 포함", "Include " + source.path + " in analysis")}});
-    active.addEventListener("change", () => setSourceEnabled(source, active.checked));
-    const top = el("label", {class: "source-main"}, active,
-      el("span", {class: "source-name", text: source.name}),
-      el("span", {class: "source-count", text: displayCount(source.parsedCount)}));
-    item.append(top);
-    if (source.path !== source.name) item.append(el("span", {class: "source-dir", text: source.path, title: source.path}));
-    const hint = source.error || [source.formats, source.notice].filter(Boolean).join(" · ");
-    if (hint) item.append(el("span", {class: "source-remark" + (source.error ? " error" : ""), text: uiLabel(hint)}));
-    if (source.ignoredSamples.length) {
-      const skipped = el("details", {class: "source-settings"});
-      skipped.append(el("summary", {text: localize("시간축 제외 줄 예시", "Sample lines outside the timeline")}));
-      for (const sample of source.ignoredSamples) {
-        skipped.append(el("p", {class: "source-remark"}, el("strong", {text: localize(sample.line + "행 ", "Line " + sample.line + " ")}), el("code", {text: displayRaw(sample.raw)})));
-      }
-      item.append(skipped);
-    }
-    if (source.unresolvedTimes.length) {
-      const unresolved = el("details", {class: "source-settings", data: {unresolvedClock: ""}});
-      const count = displayCount(source.unresolvedTimes.length);
-      unresolved.append(el("summary", {text: localize("날짜 미확정 원문 " + count + "건", count + " original records with an unresolved date")}));
-      const reasons = [...new Set(source.unresolvedTimes.map(event => event.clockUnresolved))];
-      unresolved.append(el("p", {class: "minor", text: reasons.map(uiLabel).join(" · ")}));
-      unresolved.addEventListener("toggle", () => {
-        if (!unresolved.open || unresolved.querySelector("pre")) return;
-        const text = source.unresolvedTimes.map(event => lineLabel(event) + "  " + displayRaw(event.raw)).join("\n");
-        unresolved.append(el("pre", {text}));
-      });
-      item.append(unresolved);
-    }
-    if (!source.sample && (!source.error || source.ignoredSamples.length)) item.append(timeOverride(source));
-    list.append(item);
+  const tree = sourceTree(state.sources);
+  if (tree.dirs.size) {
+    host.classList.add("source-tree");
+    host.append(renderTreeNode(tree, 0));
+    return;
   }
+  host.classList.remove("source-tree");
+  const list = document.createDocumentFragment();
+  for (const source of state.sources) list.append(sourceItem(source, false));
   host.append(list);
-  for (const details of host.querySelectorAll("details")) if (openSettings.has(details)) details.open = true;
 }
 
 export function bindSources() {

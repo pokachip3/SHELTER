@@ -1,13 +1,15 @@
-/* Executions list with evidence detail, and the control timeline built from the same records. */
+/* Executions table with evidence detail, and the control timeline built from the same records. */
 import {dayFor} from "../engine/index.js";
 import {localize, onLanguageChange, uiLabel} from "../i18n.js";
 import {$, dayLabel, deviceArt, deviceName, displayCount, el, formatDateTime, formatTime, isoString, setSelectOptions} from "./dom.js";
-import {addEvidenceAction, appendEvidence, executionMethodName, executionTags} from "./evidence.js";
+import {addEvidenceAction, appendEvidence, executionMethodName, executionTags, identityChip} from "./evidence.js";
 import {openCommunicationRecord} from "./communications.js";
+import {setIdentityDevice} from "./identity.js";
 import {router} from "./router.js";
 import {inAnalysisDay, includeLinkedDay, on, state} from "./store.js";
+import {deviceCell, identifierCell, recordTable, sourceCells, splitIdentifier, tagCell, textCell, timeCell} from "./table.js";
 
-const PAGE_SIZE = 12;
+const PAGE_SIZE = 20;
 const ui = {records: [], filtered: [], page: 0, selectedId: null, timelineLimit: 30};
 
 const filters = [
@@ -48,15 +50,25 @@ export function renderExecutionViews() {
   if (router.current === "timeline") renderControlTimeline();
 }
 
-function recordButton(record) {
-  const button = el("button", {type: "button", class: "record-item", data: {executionId: record.id, status: record.status, method: record.method},
-    attrs: {"aria-pressed": String(record.id === ui.selectedId)}});
-  const body = el("div", {class: "record-body"},
-    el("strong", {class: "record-title", text: uiLabel(record.title)}),
-    el("span", {class: "record-meta", text: deviceName(record.device) + " · " + formatDateTime(record.ts)}),
-    executionTags(record));
-  button.append(deviceArt(record.device), body);
-  return button;
+/** The intent or request line that anchors the record: its file and line number identify the record. */
+function anchorEvent(record) {
+  return (record.evidence.find(item => item.stage === "intent" || item.stage === "request") || record.evidence[0])?.event;
+}
+
+const executionIdentifiers = record => (record.identifiers || []).map(splitIdentifier);
+
+function executionRow(record, index) {
+  const ids = executionIdentifiers(record);
+  return {record, cells: [
+    el("td", {class: "cell-num", text: String(index)}),
+    timeCell(record.ts),
+    deviceCell(record.device),
+    identifierCell(ids[0], ids),
+    textCell(uiLabel(record.title), "cell-event"),
+    tagCell(executionMethodName(record.method), "tag-method", {method: record.method}),
+    tagCell(uiLabel(record.statusLabel), "tag-status", {status: record.status}),
+    ...sourceCells(anchorEvent(record))
+  ]};
 }
 
 function renderExecutionList() {
@@ -71,20 +83,27 @@ function renderExecutionList() {
   $("execution-pages").hidden = totalPages <= 1;
   $("execution-prev").disabled = ui.page === 0;
   $("execution-next").disabled = ui.page + 1 >= totalPages;
-  if (!page.length) host.append(el("p", {class: "list-empty", text: emptyText()}));
-  if (!page.some(record => record.id === ui.selectedId)) ui.selectedId = page[0]?.id || null;
-  const list = document.createDocumentFragment();
-  for (const record of page) {
-    const button = recordButton(record);
-    button.addEventListener("click", () => {
-      ui.selectedId = record.id;
-      for (const row of host.querySelectorAll("[data-execution-id]")) row.setAttribute("aria-pressed", String(row === button));
-      renderExecutionDetail(record);
-    });
-    list.append(button);
+  if (!page.length) {
+    host.append(el("p", {class: "list-empty", text: emptyText()}));
+    renderExecutionDetail(undefined);
+    return;
   }
-  host.append(list);
-  renderExecutionDetail(page.find(record => record.id === ui.selectedId));
+  if (!page.some(record => record.id === ui.selectedId)) ui.selectedId = page[0]?.id || null;
+  host.append(recordTable({
+    columns: ["index", "time", "device", "identifier", "event", "method", "status", "file", "line"],
+    rows: page.map((record, offset) => executionRow(record, ui.page * PAGE_SIZE + offset + 1)),
+    selectedId: ui.selectedId,
+    idOf: record => record.id,
+    dataKey: "executionId",
+    onSelect(record) {
+      ui.selectedId = record.id;
+      renderExecutionDetail(record);
+      setIdentityDevice(record.device);
+    }
+  }));
+  const selected = page.find(record => record.id === ui.selectedId);
+  renderExecutionDetail(selected);
+  if (selected) setIdentityDevice(selected.device);
 }
 
 function renderExecutionDetail(record) {
@@ -101,6 +120,12 @@ function renderExecutionDetail(record) {
       el("span", {class: "record-meta", text: deviceName(record.device) + " · " + formatDateTime(record.ts)}),
       executionTags(record)));
   panel.append(summary);
+  const ids = executionIdentifiers(record);
+  if (ids.length) {
+    const row = el("div", {class: "identity-row"});
+    for (const item of ids) row.append(identityChip(item.label || localize("식별자", "Identifier"), item.value));
+    panel.append(row);
+  }
   const related = state.analysis.links.communicationsByExecution.get(record.id) || [];
   const onDay = related.filter(item => inAnalysisDay(item.ts));
   const candidates = onDay.length ? onDay : related;
@@ -159,7 +184,7 @@ export function openExecutionRecord(record) {
   ui.page = Math.floor((ui.filtered.length - index - 1) / PAGE_SIZE);
   ui.selectedId = record.id;
   router.setView("executions");
-  $("execution-list").querySelector('[aria-pressed="true"]')?.focus();
+  $("execution-list").querySelector('[aria-selected="true"]')?.focus();
 }
 
 export function restoreExecutionLocale() {

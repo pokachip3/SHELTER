@@ -54,6 +54,8 @@ const englishLabels = new Map([
   ["ThinQ ON 로그 분석", "ThinQ ON Log Analysis"],
   ["분석 화면 바로가기", "Skip to analysis"],
   ["스마트홈 허브 로그 분석 도구", "Smart home hub log analysis tool"],
+  ["기기 식별 정보", "Device identifiers"],
+  ["증거 소스", "Evidence sources"],
   ["샘플 불러오기", "Load sample"],
   ["로그 추가", "Add logs"],
   ["취소", "Cancel"],

@@ -67,27 +67,27 @@
       <p class="clock-note">자동 연도는 파일 수정 시점을 참고합니다. 명시된 시각을 우선하고 결과는 한국 시간(KST)으로 표시합니다.</p>
     </section>
     <section class="card side-card">
-      <div class="bar"><h2>분석 파일 <span id="source-total" class="minor"></span></h2><button id="clear-files" class="subtle-btn" type="button">비우기</button></div>
+      <div class="bar"><h2>증거 소스 <span id="source-total" class="minor"></span></h2><button id="clear-files" class="subtle-btn" type="button">비우기</button></div>
       <div id="source-list" class="file-meta-list"></div>
     </section>
   </aside>
 
-  <section class="main-panel" aria-label="스마트홈 로그 분석">
-    <nav class="workspace-nav" aria-label="분석 화면">
-      <div class="workspace-tabs" role="tablist">
-        <button id="view-executions" type="button" aria-pressed="true"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 10-12h-7l1-8z"/></svg><span>실행 기록</span></button>
-        <button id="view-control-timeline" type="button" aria-pressed="false"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>제어 타임라인</span></button>
-        <button id="view-communications" type="button" aria-pressed="false"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9a14 14 0 0 1 19 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg><span>기기별 통신 기록</span></button>
-        <button id="view-hub-voice" type="button" aria-pressed="false"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3M9 21h6"/></svg><span>허브 음성기록</span></button>
-        <button id="view-simulation" type="button" aria-pressed="false"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg><span>현장 시뮬레이션</span></button>
-        <button id="view-logs" type="button" aria-pressed="false"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg><span>원본 로그 탐색</span></button>
-      </div>
-      <div class="workspace-languages" id="workspace-languages" role="group" aria-label="표시 언어">
-        <button type="button" data-locale="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
-        <button type="button" data-locale="ko" lang="ko" aria-label="한국어" aria-pressed="true">한국어</button>
-      </div>
-    </nav>
+  <nav class="workspace-nav" aria-label="분석 화면">
+    <div class="workspace-tabs" role="tablist">
+      <button id="view-executions" type="button" aria-pressed="true"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 10-12h-7l1-8z"/></svg><span>실행 기록</span></button>
+      <button id="view-control-timeline" type="button" aria-pressed="false"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>제어 타임라인</span></button>
+      <button id="view-communications" type="button" aria-pressed="false"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9a14 14 0 0 1 19 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg><span>기기별 통신 기록</span></button>
+      <button id="view-hub-voice" type="button" aria-pressed="false"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3M9 21h6"/></svg><span>허브 음성기록</span></button>
+      <button id="view-simulation" type="button" aria-pressed="false"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg><span>현장 시뮬레이션</span></button>
+      <button id="view-logs" type="button" aria-pressed="false"><svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg><span>원본 로그 탐색</span></button>
+    </div>
+    <div class="workspace-languages" id="workspace-languages" role="group" aria-label="표시 언어">
+      <button type="button" data-locale="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
+      <button type="button" data-locale="ko" lang="ko" aria-label="한국어" aria-pressed="true">한국어</button>
+    </div>
+  </nav>
 
+  <section class="main-panel" aria-label="스마트홈 로그 분석">
     <section id="analysis-date-bar" class="analysis-date-bar" aria-label="공통 분석 날짜">
       <span id="analysis-date-label" class="analysis-date-label">분석 날짜 <small>(KST)</small></span>
       <div id="analysis-date-picker" class="date-picker-host"></div>
@@ -106,17 +106,15 @@
       </div>
     </section>
     <section id="execution-pane" class="pane" aria-label="실행 기록과 근거 로그">
-      <div class="split-grid">
-        <section class="card list-card">
-          <div class="list-hdr"><h2>실행 기록 목록</h2><span id="execution-page-label" class="minor"></span></div>
-          <div id="execution-list" class="record-list"></div>
-          <div id="execution-pages" class="record-pages" hidden>
-            <button id="execution-prev" type="button" class="nav-arrow" aria-label="최신 기록 쪽" title="최신 기록 쪽">◀</button>
-            <button id="execution-next" type="button" class="nav-arrow" aria-label="이전 기록 쪽" title="이전 기록 쪽">▶</button>
-          </div>
-        </section>
-        <section id="execution-detail" class="card detail-card" aria-label="선택한 실행 기록의 근거"></section>
-      </div>
+      <section class="card list-card">
+        <div class="list-hdr"><h2>실행 기록 목록</h2><span id="execution-page-label" class="minor"></span></div>
+        <div id="execution-list" class="record-table-wrap"></div>
+        <div id="execution-pages" class="record-pages" hidden>
+          <button id="execution-prev" type="button" class="nav-arrow" aria-label="최신 기록 쪽" title="최신 기록 쪽">◀</button>
+          <button id="execution-next" type="button" class="nav-arrow" aria-label="이전 기록 쪽" title="이전 기록 쪽">▶</button>
+        </div>
+      </section>
+      <section id="execution-detail" class="card detail-card" aria-label="선택한 실행 기록의 근거"></section>
     </section>
 
     <!-- Control timeline -->
@@ -348,17 +346,15 @@
           </div>
           <button id="communication-hide-history" class="pill" type="button">목록 접기</button>
         </div>
-        <div class="split-grid">
-          <section class="card list-card">
-            <div class="list-hdr"><h2>통신 기록 목록</h2><span id="communication-page-label" class="minor"></span></div>
-            <div id="communications-list" class="record-list"></div>
-            <div id="communication-pages" class="record-pages" hidden>
-              <button id="communication-prev" type="button" class="nav-arrow" aria-label="최신 기록 쪽" title="최신 기록 쪽">◀</button>
-              <button id="communication-next" type="button" class="nav-arrow" aria-label="이전 기록 쪽" title="이전 기록 쪽">▶</button>
-            </div>
-          </section>
-          <section id="communication-detail" class="card detail-card" aria-label="선택한 통신 기록의 근거"></section>
-        </div>
+        <section class="card list-card">
+          <div class="list-hdr"><h2>통신 기록 목록</h2><span id="communication-page-label" class="minor"></span></div>
+          <div id="communications-list" class="record-table-wrap"></div>
+          <div id="communication-pages" class="record-pages" hidden>
+            <button id="communication-prev" type="button" class="nav-arrow" aria-label="최신 기록 쪽" title="최신 기록 쪽">◀</button>
+            <button id="communication-next" type="button" class="nav-arrow" aria-label="이전 기록 쪽" title="이전 기록 쪽">▶</button>
+          </div>
+        </section>
+        <section id="communication-detail" class="card detail-card" aria-label="선택한 통신 기록의 근거"></section>
       </section>
     </section>
 
@@ -433,6 +429,12 @@
       </section>
     </div>
   </section>
+
+  <aside class="card identity-panel" id="identity-panel" aria-labelledby="identity-title">
+    <div class="bar"><h2 id="identity-title">기기 식별 정보</h2><span id="identity-count" class="minor"></span></div>
+    <div id="identity-devices" class="identity-devices"></div>
+    <div id="identity-detail" class="identity-detail"></div>
+  </aside>
 </main>
 </div>
 <script type="module" src="src/ui/app.js"></script>

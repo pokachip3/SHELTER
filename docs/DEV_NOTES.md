@@ -29,6 +29,10 @@
 - 파란 계열 팔레트(`--blue #3e68d2`, 연한 바탕 `--ground`, 카드 테두리 `--line`)입니다.
 - 탭 버튼에는 인라인 SVG 아이콘(`.tab-icon`)이 있습니다. 620px 이하에서는 아이콘을 숨깁니다. 그 외 화면 요소는 처음 제작한 디자인 그대로입니다.
 - 헤더는 집 모양 아이콘(`.app-avatar`)과 도구 이름(`.app-title`), 한 줄 설명(`.app-caption`)으로 구성됩니다. 로그인 시절의 인사말·내 정보·로그아웃 자리입니다.
+- 2026-12-11 포렌식 도구 관례(EnCase 3분할, CIFT 기기 정보)에서 세 가지를 반영했습니다. 스케치 전체는 `docs/ui-sketch/index.html`.
+  - 증거 소스 트리: `ui/sources.js` `sourceTree()`가 상대 경로의 폴더 구조로 파일을 묶고(`details.source-dir-node`), 파일별 레코드 수와 SHA-256(`.source-hash`, 실제 파일만)을 표시합니다.
+  - 기록 테이블: `ui/table.js` `recordTable()`을 실행 기록·통신 기록 목록이 공유합니다. 열은 # · 시각(KST, 아래 줄 UTC) · 기기 · 식별자 · 이벤트 · 방식/프로토콜 · 상태/유형 · 출처 파일(기본 이름, 전체 경로는 title) · 행. 실행 기록의 식별자는 엔진이 `record.identifiers`(요청 ID·세션 ID 참조)로 넘깁니다.
+  - 기기 식별 정보 패널: `ui/identity.js`가 `buildCommunicationSummaries()` 결과를 기기별로 정리합니다(식별자·주소, 건수, 최초 관측 파일·행). 테이블 행을 선택하면 `setIdentityDevice()`로 패널이 그 기기를 따라가고, 식별자를 누르면 통신 기록 드릴다운(`openCommunicationScope`)으로 이동합니다. 탭 줄(`.workspace-nav`)은 가운데 패널과 오른쪽 패널 위를 가로지르도록 `.workspace` 그리드의 2~3열에 걸칩니다.
 
 ## 배포
 - `.github/workflows/pages.yml`: `main` push → `node tests/check-engine.mjs` → `app/` + `ThinQ_ON_standalone.html` 을 `_site/` 로 모아 GitHub Pages 에 게시. 저장소 Settings → Pages → Source 를 "GitHub Actions" 로 한 번 설정해야 합니다.

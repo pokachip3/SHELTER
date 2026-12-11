@@ -42,7 +42,7 @@
 | `app/src/engine/` | 순수 분석 엔진 (DOM 의존 없음). 파서·시간 해석·실행/통신/음성/시뮬레이션 판정 |
 | `app/src/worker.js` | 파일 해제·해시·디코딩·파싱을 Web Worker에서 수행 |
 | `app/src/i18n.js` | 한국어/영어 표시 사전 |
-| `app/src/ui/` | 화면 모듈 (상태 저장소, 사이드바, 각 탭) |
+| `app/src/ui/` | 화면 모듈 (상태 저장소, 사이드바 증거 소스 트리, 기록 테이블, 기기 식별 정보 패널, 각 탭) |
 | `tools/serve.py` | 로컬 정적 서버 (`ThinQ_ON_실행.cmd` 가 실행) |
 | `tools/build_standalone.py` | 단일 파일 빌드 (`dist/ThinQ_ON_standalone.html`) |
 | `tools/normalize_escapes.py` | 소스의 제어 문자를 이스케이프로 정규화 |
@@ -50,6 +50,7 @@
 | `tests/verify-hub-capture.mjs` | 실제 수집 폴더를 엔진으로 읽어 집계 출력 (`node tests/verify-hub-capture.mjs <로그 폴더>`) |
 | `.github/workflows/pages.yml` | 검사 + GitHub Pages 배포 |
 | `docs/DEV_NOTES.md` | 개발 메모 |
+| `docs/ui-sketch/index.html` | 포렌식 워크스테이션형 UI 스케치 (검토용, 배포 제외) |
 
 ## 엔진 모듈과 문서 항목 대응
 

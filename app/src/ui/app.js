@@ -4,6 +4,7 @@ import {createDatePicker} from "./calendar.js";
 import {activateCommunications, bindCommunications} from "./communications.js";
 import {$, displayCount} from "./dom.js";
 import {activateExecutions, bindExecutions} from "./executions.js";
+import {bindIdentity} from "./identity.js";
 import {activateRawLogs, bindRawLogs} from "./rawlogs.js";
 import {router} from "./router.js";
 import {activateScene, bindScene, deactivateScene} from "./scene.js";
@@ -88,6 +89,7 @@ function start() {
 
   bindSources();
   bindDateBar();
+  bindIdentity();
   bindExecutions();
   bindCommunications();
   bindHubVoice();

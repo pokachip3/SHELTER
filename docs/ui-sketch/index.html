@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ThinQ ON 로그 분석 · 포렌식 워크스테이션 UI 스케치</title>
+<style>
+:root {
+  --bg: #e4e7eb; --pane: #f4f5f7; --paper: #fff; --line: #c9d0d8; --line-soft: #e1e5ea;
+  --ink: #1d2733; --muted: #5b6878; --faint: #8a95a3;
+  --navy: #1f3b63; --navy-soft: #dfe8f5; --sel: #cfe0f5; --sel-line: #7fa6d8;
+  --ok: #2d7a4f; --ok-bg: #e2f1e8; --warn: #8a5a12; --warn-bg: #f7ecd5; --bad: #a33a2c; --bad-bg: #f8e3df; --info: #2f5c9a; --info-bg: #e3ecf8;
+  --note: #d9641a;
+  --mono: Consolas, "Cascadia Mono", "D2Coding", monospace;
+  --font: "Segoe UI", "Malgun Gothic", "맑은 고딕", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #d9dde3; color: var(--ink); font: 12px/1.45 var(--font); }
+h1, h2, h3, p { margin: 0; }
+code, .mono { font-family: var(--mono); font-size: 11.5px; }
+.page { padding: 18px 20px 40px; }
+.intro { max-width: 1360px; margin: 0 auto 14px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.intro h1 { font-size: 17px; font-weight: 700; }
+.intro p { color: var(--muted); }
+.sample-note { font-size: 11px; color: var(--bad); background: var(--bad-bg); padding: 3px 8px; border-radius: 3px; }
+
+/* ---- workstation frame ---- */
+.ws { width: 1400px; margin: 0 auto; background: var(--bg); border: 1px solid #aeb7c2; box-shadow: 0 10px 40px #00000030; position: relative; }
+.ws-top { display: flex; align-items: center; gap: 14px; height: 30px; padding: 0 10px; background: #233652; color: #fff; }
+.ws-top .brand { font-weight: 700; letter-spacing: .02em; font-size: 12px; }
+.ws-top .brand small { font-weight: 400; color: #b8c6da; margin-left: 6px; }
+.ws-top .sep { width: 1px; height: 16px; background: #4c6184; }
+.ws-top .kv { color: #d7e0ee; }
+.ws-top .kv b { color: #fff; font-weight: 600; }
+.ws-top .spacer { flex: 1; }
+.tbtn { height: 22px; padding: 0 9px; border: 1px solid #5a7198; background: #2d4568; color: #fff; font: 11.5px var(--font); border-radius: 2px; }
+.tbtn.primary { background: #e8eef7; color: var(--navy); border-color: #e8eef7; font-weight: 600; }
+.lang { font-family: var(--mono); color: #b8c6da; }
+.lang b { color: #fff; }
+
+.evidence { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 0; min-height: 34px; padding: 4px 10px; background: #f7f8fa; border-bottom: 1px solid var(--line); }
+.evidence .tag { font-weight: 700; color: var(--navy); margin-right: 12px; white-space: nowrap; }
+.evidence .field { display: flex; align-items: baseline; gap: 5px; padding: 0 10px; border-left: 1px solid var(--line-soft); white-space: nowrap; }
+.evidence .field span { color: var(--muted); font-size: 11px; }
+.evidence .field code { color: var(--ink); }
+.src { font-size: 10px; color: var(--faint); border: 1px solid var(--line-soft); border-radius: 2px; padding: 0 4px; margin-left: 2px; }
+.src.log { color: var(--ok); border-color: #bcdcc8; }
+.src.user { color: var(--warn); border-color: #e7d2a4; }
+.ok { color: var(--ok); font-weight: 700; }
+
+.grid { display: grid; grid-template-columns: 228px minmax(0, 1fr) 260px; gap: 1px; background: var(--line); height: 520px; }
+.pane { background: var(--pane); min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+.pane-head { display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 8px; background: #e9ecf0; border-bottom: 1px solid var(--line); font-weight: 700; font-size: 11.5px; color: #2b3a4d; }
+.pane-head .cnt { margin-left: auto; font-weight: 400; color: var(--muted); font-family: var(--mono); }
+.scroll { overflow: auto; flex: 1; }
+
+/* left tree */
+.sec { border-bottom: 1px solid var(--line); }
+.sec-h { display: flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; font-weight: 700; font-size: 11.5px; background: #eef0f3; color: #2b3a4d; }
+.sec-h .cnt { margin-left: auto; font-weight: 400; color: var(--muted); font-family: var(--mono); font-size: 11px; }
+.tree { list-style: none; margin: 0; padding: 3px 0; }
+.tree li { display: flex; align-items: center; gap: 5px; height: 21px; padding-right: 8px; white-space: nowrap; }
+.tree li.l1 { padding-left: 10px; } .tree li.l2 { padding-left: 24px; } .tree li.l3 { padding-left: 38px; }
+.tree li.sel { background: var(--sel); }
+.tree .tw { width: 9px; color: var(--faint); font-size: 10px; }
+.tree .ic { width: 12px; height: 10px; border: 1px solid #9aa5b2; background: #fff; border-radius: 1px; }
+.tree .ic.dir { background: #f3d58a; border-color: #c9a747; }
+.tree .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.tree .n { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.tree .h { font-family: var(--mono); font-size: 10px; color: var(--ok); }
+.dev { display: grid; grid-template-columns: 16px 1fr auto; align-items: center; gap: 6px; padding: 3px 8px; border-bottom: 1px solid var(--line-soft); }
+.dev.sel { background: var(--sel); }
+.dev .sq { width: 12px; height: 12px; border-radius: 2px; }
+.dev .nm { font-weight: 600; }
+.dev .nm small { display: block; font-weight: 400; color: var(--muted); font-family: var(--mono); font-size: 10.5px; }
+.dev .n { font-family: var(--mono); font-size: 10.5px; color: var(--muted); text-align: right; line-height: 1.3; }
+.filters { padding: 4px 8px; display: grid; gap: 3px; }
+.filters label { display: grid; grid-template-columns: 58px 1fr; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); }
+.filters select, .filters input { height: 20px; border: 1px solid var(--line); background: #fff; font: 11px var(--font); padding: 0 4px; }
+.bm { display: flex; gap: 6px; align-items: center; padding: 3px 8px; font-size: 11px; border-bottom: 1px solid var(--line-soft); }
+.bm .star { color: #c98a0c; }
+.bm .t { font-family: var(--mono); color: var(--muted); margin-left: auto; }
+
+/* center */
+.views { display: flex; align-items: stretch; height: 28px; background: #e9ecf0; border-bottom: 1px solid var(--line); }
+.views button { border: 0; border-right: 1px solid var(--line); background: transparent; padding: 0 13px; font: 11.5px var(--font); color: #3a4858; }
+.views button.on { background: var(--pane); font-weight: 700; color: var(--navy); box-shadow: inset 0 2px 0 var(--navy); }
+.views .tools { margin-left: auto; display: flex; align-items: center; gap: 6px; padding-right: 6px; }
+.views .tools input { width: 190px; height: 20px; border: 1px solid var(--line); font: 11px var(--mono); padding: 0 5px; }
+.views .tools button { border: 1px solid var(--line); background: #fff; height: 20px; padding: 0 7px; border-radius: 2px; }
+.rowbar { display: flex; align-items: center; gap: 10px; height: 24px; padding: 0 8px; font-size: 11px; color: var(--muted); border-bottom: 1px solid var(--line); background: #f0f2f5; }
+.rowbar b { color: var(--ink); font-family: var(--mono); font-weight: 600; }
+.pill { border: 1px solid var(--line); background: #fff; padding: 0 6px; border-radius: 10px; font-size: 10.5px; }
+table.t { border-collapse: collapse; width: 100%; table-layout: fixed; background: #fff; }
+table.t .utc { display: block; color: var(--faint); font-size: 10px; line-height: 1.1; }
+table.t th { position: sticky; top: 0; background: #f0f2f5; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line-soft); font-weight: 600; font-size: 11px; text-align: left; padding: 3px 6px; white-space: nowrap; color: #3a4858; }
+table.t th.s::after { content: " ▼"; font-size: 8px; color: var(--navy); }
+table.t td { border-bottom: 1px solid var(--line-soft); border-right: 1px solid #eef1f4; padding: 2px 6px; height: 31px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+table.t tr.sel td { background: var(--sel); box-shadow: inset 2px 0 var(--navy); }
+table.t tr:hover td { background: #f3f7fc; }
+table.t td.num, table.t td.mono { font-family: var(--mono); font-size: 11px; }
+table.t td.num { color: var(--faint); text-align: right; }
+table.t td.id { font-family: var(--mono); font-size: 11px; color: #243c62; }
+.st { display: inline-block; padding: 0 5px; border-radius: 2px; font-size: 10.5px; line-height: 16px; font-weight: 600; }
+.st.ok { background: var(--ok-bg); color: var(--ok); } .st.info { background: var(--info-bg); color: var(--info); }
+.st.warn { background: var(--warn-bg); color: var(--warn); } .st.bad { background: var(--bad-bg); color: var(--bad); }
+.st.gray { background: #eceff3; color: #556; }
+.chk { width: 11px; height: 11px; border: 1px solid #9aa5b2; background: #fff; display: inline-block; vertical-align: middle; border-radius: 1px; }
+.chk.on { background: var(--navy); border-color: var(--navy); }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.c-hub { background: #4b6a8f; } .c-fridge { background: #3f8f9c; } .c-cam { background: #6b5aa6; } .c-contact { background: #b7912b; } .c-vib { background: #8a5a9a; } .c-phone { background: #b06a4a; } .c-unk { background: #9aa5b2; }
+
+/* right: device identity */
+.idcard { padding: 8px 10px; border-bottom: 1px solid var(--line); background: #fff; }
+.idcard h3 { font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.idcard .sub { color: var(--muted); font-size: 11px; margin: 2px 0 6px; }
+.kvt { width: 100%; border-collapse: collapse; }
+.kvt th { text-align: left; font-weight: 600; color: var(--muted); font-size: 11px; width: 92px; padding: 3px 0; vertical-align: top; }
+.kvt td { padding: 3px 0; font-family: var(--mono); font-size: 11px; word-break: break-all; }
+.kvt td .src { font-family: var(--font); }
+.kvt td .w { color: var(--faint); font-family: var(--font); }
+.kvt a { color: var(--info); text-decoration: none; font-family: var(--font); font-size: 10.5px; margin-left: 4px; }
+.idact { display: flex; gap: 5px; margin-top: 8px; }
+.idact button { height: 21px; border: 1px solid var(--line); background: #f7f8fa; font: 11px var(--font); padding: 0 7px; border-radius: 2px; }
+.mini { padding: 6px 10px; }
+.mini h4 { margin: 0 0 4px; font-size: 11.5px; color: #2b3a4d; }
+table.m { width: 100%; border-collapse: collapse; background: #fff; }
+table.m th { background: #f0f2f5; border: 1px solid var(--line-soft); font-weight: 600; font-size: 10.5px; padding: 2px 4px; text-align: left; color: #3a4858; }
+table.m td { border: 1px solid var(--line-soft); padding: 2px 4px; font-size: 10.5px; font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+
+/* bottom detail */
+.detail { border-top: 1px solid var(--line); background: var(--pane); height: 236px; display: flex; flex-direction: column; }
+.dtabs { display: flex; height: 26px; background: #e9ecf0; border-bottom: 1px solid var(--line); align-items: stretch; }
+.dtabs button { border: 0; border-right: 1px solid var(--line); background: transparent; padding: 0 12px; font: 11.5px var(--font); color: #3a4858; }
+.dtabs button.on { background: var(--pane); font-weight: 700; color: var(--navy); box-shadow: inset 0 2px 0 var(--navy); }
+.dtabs .where { margin-left: auto; display: flex; align-items: center; gap: 8px; padding-right: 8px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.dbody { display: grid; grid-template-columns: 420px minmax(0, 1fr); flex: 1; min-height: 0; }
+.fields { border-right: 1px solid var(--line); overflow: auto; background: #fff; }
+table.f { width: 100%; border-collapse: collapse; }
+table.f th { text-align: left; font-weight: 600; color: var(--muted); font-size: 11px; padding: 2px 8px; width: 118px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+table.f td { padding: 2px 8px; font-family: var(--mono); font-size: 11px; border-bottom: 1px solid var(--line-soft); word-break: break-all; }
+table.f td .src { font-family: var(--font); }
+.raw { display: grid; grid-template-rows: auto 1fr auto; min-height: 0; background: #fff; }
+.raw-h { display: flex; align-items: center; gap: 10px; height: 22px; padding: 0 8px; background: #f0f2f5; border-bottom: 1px solid var(--line-soft); font-size: 11px; color: var(--muted); }
+.raw-h b { font-family: var(--mono); color: var(--ink); font-weight: 600; }
+.raw pre { margin: 0; padding: 4px 0; overflow: auto; font: 11px/1.5 var(--mono); }
+.raw pre .ln { display: inline-block; width: 58px; text-align: right; color: var(--faint); padding-right: 8px; user-select: none; }
+.raw pre .hit { background: #fff3bf; display: inline-block; width: calc(100% - 0px); }
+.raw pre .k { color: #7a3fa6; } .raw pre .v { color: #1e5a99; }
+.hex { border-top: 1px solid var(--line); background: #fbfbfc; overflow: auto; }
+.hex pre { margin: 0; padding: 4px 8px; font: 10.5px/1.45 var(--mono); color: #2b3a4d; }
+.hex .off { color: var(--faint); } .hex .hl { background: #ffe9a8; }
+.status { display: flex; align-items: center; gap: 14px; height: 22px; padding: 0 10px; background: #e9ecf0; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); }
+.status b { font-family: var(--mono); color: var(--ink); font-weight: 600; }
+
+/* callouts */
+.co { position: absolute; z-index: 5; width: 18px; height: 18px; border-radius: 50%; background: var(--note); color: #fff; font: 700 11px/18px var(--font); text-align: center; box-shadow: 0 0 0 2px #fff; }
+
+/* notes */
+.notes { width: 1400px; margin: 18px auto 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 22px; }
+.note { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; background: #fff; border: 1px solid var(--line); padding: 8px 10px; border-radius: 3px; }
+.note .co { position: static; box-shadow: none; }
+.note b { display: block; margin-bottom: 2px; }
+.note p { color: #3a4858; font-size: 11.5px; }
+.compare { width: 1400px; margin: 18px auto 0; background: #fff; border: 1px solid var(--line); border-radius: 3px; padding: 10px 12px; }
+.compare h2 { font-size: 13px; margin-bottom: 6px; }
+.compare table { border-collapse: collapse; width: 100%; }
+.compare th, .compare td { border: 1px solid var(--line-soft); padding: 4px 8px; text-align: left; font-size: 11.5px; vertical-align: top; }
+.compare th { background: #f0f2f5; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="intro">
+    <div>
+      <h1>ThinQ ON 로그 분석 · 포렌식 워크스테이션 UI 스케치 (안)</h1>
+      <p>EnCase의 3분할 작업 화면(트리 · 테이블 · 필드/원문/Hex)과 CIFT의 기기 식별 정보 중심 표시를 ThinQ ON 허브 로그에 맞게 옮긴 초안입니다. 기존 페이지는 그대로 두고, 별도 화면으로 검토용입니다.</p>
+    </div>
+    <span class="sample-note">화면의 시리얼 번호·MAC·ID 값은 모두 예시입니다</span>
+  </div>
+
+  <div class="ws">
+    <!-- top bar -->
+    <div class="ws-top">
+      <span class="brand">ThinQ ON Forensic Analyzer <small>v2 · 스케치</small></span>
+      <span class="sep"></span>
+      <span class="kv">케이스 <b>2026-12 ThinQ ON 허브 분석</b></span>
+      <span class="kv">조사관 <b>한주영 · DFRC</b></span>
+      <span class="spacer"></span>
+      <button class="tbtn">증거 불러오기</button>
+      <button class="tbtn">북마크 4</button>
+      <button class="tbtn primary">보고서 내보내기</button>
+      <span class="lang"><b>KO</b> | EN</span>
+    </div>
+
+    <!-- evidence bar -->
+    <div class="evidence" style="position:relative">
+      <span class="co" style="left:4px;top:-9px">1</span>
+      <span class="tag">증거물 E01 · ThinQ ON 허브 (ADB 수집)</span>
+      <div class="field"><span>모델</span><code>LG ThinQ ON</code><span class="src user">조사관 입력</span></div>
+      <div class="field"><span>S/N</span><code>411KQZE0A1234</code><span class="src user">조사관 입력</span></div>
+      <div class="field"><span>MAC</span><code>B4:E6:2D:5A:1F:9C</code><span class="src log">로그 · mDNS</span></div>
+      <div class="field"><span>펌웨어</span><code>1.2.0-rc3 / CPC 4.5.1</code><span class="src log">로그 · CPC 버전</span></div>
+      <div class="field"><span>수집</span><code>2026-11-25 14:32 KST · ADB pull</code></div>
+      <div class="field"><span>파일</span><code>107 · 549,085 레코드</code></div>
+      <div class="field"><span>SHA-256</span><code class="ok">107/107 검증 ✓</code></div>
+      <div class="field"><span>시간 기준</span><code>KST (UTC+9) · 연도 보정 2026</code></div>
+    </div>
+
+    <div class="grid" style="position:relative">
+      <!-- left: evidence tree + device registry -->
+      <div class="pane">
+        <span class="co" style="left:6px;top:4px">2</span>
+        <div class="scroll">
+          <div class="sec">
+            <div class="sec-h">증거 소스 <span class="cnt">107 파일</span></div>
+            <ul class="tree">
+              <li class="l1"><span class="tw">▾</span><span class="ic dir"></span><span class="nm">private/lg_rw/user/log/</span><span class="n">107</span></li>
+              <li class="l2"><span class="tw">▾</span><span class="ic dir"></span><span class="nm">thinq/</span><span class="n">31</span></li>
+              <li class="l3 sel"><span class="tw"></span><span class="ic"></span><span class="nm">clip_agent.log</span><span class="n">48,120</span><span class="h">✓</span></li>
+              <li class="l3"><span class="tw"></span><span class="ic"></span><span class="nm">clip_agent.log.1.gz</span><span class="n">51,003</span><span class="h">✓</span></li>
+              <li class="l3"><span class="tw"></span><span class="ic"></span><span class="nm">device_control.log</span><span class="n">9,812</span><span class="h">✓</span></li>
+              <li class="l3"><span class="tw"></span><span class="ic"></span><span class="nm">mqtt_client.log</span><span class="n">22,407</span><span class="h">✓</span></li>
+              <li class="l2"><span class="tw">▸</span><span class="ic dir"></span><span class="nm">matter/</span><span class="n">18</span></li>
+              <li class="l2"><span class="tw">▸</span><span class="ic dir"></span><span class="nm">zigbee/</span><span class="n">12</span></li>
+              <li class="l2"><span class="tw">▸</span><span class="ic dir"></span><span class="nm">thread/</span><span class="n">9</span></li>
+              <li class="l2"><span class="tw">▸</span><span class="ic dir"></span><span class="nm">voice/</span><span class="n">14</span></li>
+              <li class="l2"><span class="tw">▸</span><span class="ic dir"></span><span class="nm">network/ (dhcp · mdns · NetworkManager)</span><span class="n">23</span></li>
+            </ul>
+          </div>
+          <div class="sec">
+            <div class="sec-h">기기 레지스트리 <span class="cnt">6 기기 · 식별자 44</span></div>
+            <div class="dev"><span class="sq c-hub"></span><span class="nm">ThinQ ON 허브<small>S/N 411KQZE0A1234</small></span><span class="n">식별자 12<br>레코드 391,204</span></div>
+            <div class="dev"><span class="sq c-fridge"></span><span class="nm">냉장고<small>dev 7c91…e2 · MQTT</small></span><span class="n">식별자 7<br>레코드 61,330</span></div>
+            <div class="dev sel"><span class="sq c-cam"></span><span class="nm">홈카메라<small>dev d3f2…9c · mDNS</small></span><span class="n">식별자 9<br>레코드 48,776</span></div>
+            <div class="dev"><span class="sq c-contact"></span><span class="nm">문열림 센서<small>EUI-64 00:0D:6F:…:4A:1F</small></span><span class="n">식별자 6<br>레코드 19,205</span></div>
+            <div class="dev"><span class="sq c-vib"></span><span class="nm">진동 센서<small>EUI-64 00:0D:6F:…:7B:02</small></span><span class="n">식별자 6<br>레코드 14,880</span></div>
+            <div class="dev"><span class="sq c-phone"></span><span class="nm">휴대폰 (ThinQ 앱)<small>client 9f0a…31 · RTC</small></span><span class="n">식별자 4<br>레코드 12,395</span></div>
+            <div class="dev"><span class="sq c-unk"></span><span class="nm">미확인 기기<small>식별자 미매핑</small></span><span class="n">—<br>레코드 115</span></div>
+          </div>
+          <div class="sec">
+            <div class="sec-h">필터</div>
+            <div class="filters">
+              <label>날짜<select><option>2026-11-12 (KST)</option></select></label>
+              <label>기기<select><option>전체</option></select></label>
+              <label>프로토콜<select><option>전체</option></select></label>
+              <label>상태<select><option>전체</option></select></label>
+              <label>검색<input placeholder="식별자 · 요청 ID · 문구"></label>
+            </div>
+          </div>
+          <div class="sec">
+            <div class="sec-h">북마크 <span class="cnt">4</span></div>
+            <div class="bm"><span class="star">★</span>카메라 프라이버시 모드 명령<span class="t">20:19:01</span></div>
+            <div class="bm"><span class="star">★</span>현관 문열림 → 냉장고 문열림 순서<span class="t">20:15:30</span></div>
+            <div class="bm"><span class="star">★</span>홈카메라 IP 임대 (DHCP)<span class="t">19:12:40</span></div>
+            <div class="bm"><span class="star">★</span>Matter 세션 수립 node 0xA1F<span class="t">18:05:11</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- center: table -->
+      <div class="pane">
+        <span class="co" style="left:262px;top:4px">3</span>
+        <div class="views">
+          <button class="on">테이블</button><button>타임라인</button><button>통신</button><button>음성</button><button>현장</button><button>원문</button>
+          <div class="tools"><input value="device=d3f2* AND date=2026-11-12"><button>컬럼 ▾</button><button>CSV</button><button>북마크 +</button></div>
+        </div>
+        <div class="rowbar">정렬 <b>시각 ↓</b> · 표시 <b>1–12</b> / <b>3,545</b> · 선택 <b>1</b> <span class="pill">필터 2</span><span class="pill">기기: 홈카메라 해제</span><span style="margin-left:auto">시각은 KST · UTC 병기 · 밀리초 유지</span></div>
+        <div class="scroll">
+          <table class="t">
+            <colgroup><col style="width:22px"><col style="width:34px"><col style="width:146px"><col style="width:100px"><col style="width:120px"><col style="width:130px"><col style="width:62px"><col style="width:76px"><col style="width:64px"><col style="width:100px"><col style="width:50px"></colgroup>
+            <thead><tr>
+              <th><span class="chk"></span></th><th>#</th><th class="s">시각 (KST · UTC)</th><th>기기</th><th>식별자</th><th>이벤트</th><th>방식</th><th>프로토콜</th><th>상태</th><th>출처 파일</th><th>행</th>
+            </tr></thead>
+            <tbody>
+              <tr class="sel"><td><span class="chk on"></span></td><td class="num">1</td><td class="mono">2026-11-12 20:19:01.010<span class="utc">UTC 11:19:01.010</span></td><td><span class="dot c-cam"></span>홈카메라</td><td class="id">dev d3f2…9c</td><td>프라이버시 모드 켜기</td><td>음성 (CLIP)</td><td>ThinQ · LAN</td><td><span class="st ok">응답 확인</span></td><td class="mono" title="thinq/clip_agent.log">clip_agent.log</td><td class="num">4,812</td></tr>
+              <tr><td><span class="chk"></span></td><td class="num">2</td><td class="mono">2026-11-12 20:18:57.442<span class="utc">UTC 11:18:57.442</span></td><td><span class="dot c-hub"></span>ThinQ ON 허브</td><td class="id">clip s-7e21</td><td>음성 인식 "카메라 꺼 줘"</td><td>음성 (ASR)</td><td>CLIP</td><td><span class="st info">인식</span></td><td class="mono" title="voice/asr.log">asr.log</td><td class="num">2,201</td></tr>
+              <tr><td><span class="chk"></span></td><td class="num">3</td><td class="mono">2026-11-12 20:15:30.602<span class="utc">UTC 11:15:30.602</span></td><td><span class="dot c-fridge"></span>냉장고</td><td class="id">dev 7c91…e2</td><td>문 열림 상태 수신</td><td>—</td><td>MQTT</td><td><span class="st ok">상태</span></td><td class="mono" title="thinq/mqtt_client.log">mqtt_client.log</td><td class="num">13,077</td></tr>
+              <tr><td><span class="chk"></span></td><td class="num">4</td><td class="mono">2026-11-12 20:15:30.118<span class="utc">UTC 11:15:30.118</span></td><td><span class="dot c-contact"></span>문열림 센서</td><td class="id">EUI-64 …:4A:1F · 0x3C2E</td><td>열림 보고</td><td>—</td><td>Zigbee</td><td><span class="st ok">보고</span></td><td class="mono" title="zigbee/zbhost.log">zbhost.log</td><td class="num">88,120</td></tr>
+              <tr><td><span class="chk"></span></td><td class="num">5</td><td class="mono">2026-11-12 20:12:02.391<span class="utc">UTC 11:12:02.391</span></td><td><span class="dot c-fridge"></span>냉장고</td><td class="id">req 5c0e-…-a9</td><td>냉장실 온도 설정 2℃ 응답</td><td>앱</td><td>ThinQ 클라우드</td><td><span class="st ok">응답 확인</span></td><td class="mono" title="thinq/device_control.log">device_control.log</td><td class="num">1,944</td></tr>
+              <tr><td><span class="chk"></span></td><td class="num">6</td><td class="mono">2026-11-12 20:12:02.009<span class="utc">UTC 11:12:02.009</span></td><td><span class="dot c-phone"></span>휴대폰 (ThinQ 앱)</td><td class="id">client 9f0a…31</td><td>냉장실 온도 설정 2℃</td><td>앱</td><td>ThinQ 클라우드</td><td><span class="st info">요청</span></td><td class="mono" title="thinq/device_control.log">device_control.log</td><td class="num">1,940</td></tr>
+              <tr><td><span class="chk"></span></td><td class="num">7</td><td class="mono">2026-11-12 19:58:10.770<span class="utc">UTC 10:58:10.770</span></td><td><span class="dot c-vib"></span>진동 센서</td><td class="id">EUI-64 …:7B:02 · 0x91A4</td><td>진동 감지</td><td>—</td><td>Zigbee</td><td><span class="st ok">보고</span></td><td class="mono" title="zigbee/zbhost.log">zbhost.log</td><td class="num">86,455</td></tr>
+              <tr><td><span class="chk"></span></td><td class="num">8</td><td class="mono">2026-11-12 19:40:00.250<span class="utc">UTC 10:40:00.250</span></td><td><span class="dot c-cam"></span>홈카메라</td><td class="id">dev d3f2…9c</td><td>녹화 시작 (루틴 결과)</td><td>루틴</td><td>ThinQ · LAN</td><td><span class="st ok">응답 확인</span></td><td class="mono" title="thinq/clip_agent.log">clip_agent.log</td><td class="num">4,377</td></tr>
+              <tr><td><span class="chk"></span></td><td class="num">9</td><td class="mono">2026-11-12 19:40:00.003<span class="utc">UTC 10:40:00.003</span></td><td><span class="dot c-hub"></span>ThinQ ON 허브</td><td class="id">routine r-0012</td><td>루틴 "외출 모드" 실행</td><td>루틴</td><td>ThinQ 클라우드</td><td><span class="st info">요청</span></td><td class="mono" title="thinq/routine.log">routine.log</td><td class="num">318</td></tr>
+              <tr><td><span class="chk"></span></td><td class="num">10</td><td class="mono">2026-11-12 19:12:44.510<span class="utc">UTC 10:12:44.510</span></td><td><span class="dot c-cam"></span>홈카메라</td><td class="id">LGE-HomeCam-5A1F.local</td><td>mDNS 서비스 광고 (192.168.0.23)</td><td>—</td><td>mDNS</td><td><span class="st gray">발견</span></td><td class="mono" title="network/avahi.log">avahi.log</td><td class="num">7,702</td></tr>
+              <tr><td><span class="chk"></span></td><td class="num">11</td><td class="mono">2026-11-12 19:12:40.002<span class="utc">UTC 10:12:40.002</span></td><td><span class="dot c-cam"></span>홈카메라</td><td class="id">MAC B4:E6:2D:5A:1F:9D</td><td>DHCP 임대 192.168.0.23</td><td>—</td><td>DHCP</td><td><span class="st gray">임대</span></td><td class="mono" title="network/dnsmasq.log">dnsmasq.log</td><td class="num">1,088</td></tr>
+              <tr><td><span class="chk"></span></td><td class="num">12</td><td class="mono">2026-11-12 18:05:11.000<span class="utc">UTC 09:05:11.000</span></td><td><span class="dot c-contact"></span>문열림 센서</td><td class="id">node 0x0000000000000A1F</td><td>Matter 보안 세션 수립</td><td>—</td><td>Matter</td><td><span class="st ok">세션</span></td><td class="mono" title="matter/chip.log">chip.log</td><td class="num">40,211</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- right: device identity -->
+      <div class="pane">
+        <span class="co" style="right:6px;top:4px">4</span>
+        <div class="pane-head">기기 식별 정보 <span class="cnt">홈카메라</span></div>
+        <div class="scroll">
+          <div class="idcard">
+            <h3><span class="dot c-cam"></span>홈카메라</h3>
+            <p class="sub">카메라 · ThinQ 연동 · LAN 직접 통신 확인</p>
+            <table class="kvt">
+              <tr><th>모델</th><td>LGE-HomeCam <span class="src log">mDNS 호스트</span></td></tr>
+              <tr><th>시리얼 번호</th><td><span class="w">로그에 없음</span> <span class="src user">조사관 입력란</span></td></tr>
+              <tr><th>로그 기기 ID</th><td>d3f2c0a1-7b9e-4c21-9e0d-5a1f…9c <a href="#">출처 48건</a></td></tr>
+              <tr><th>MAC 주소</th><td>B4:E6:2D:5A:1F:9D <span class="src log">DHCP · mDNS</span> <a href="#">12건</a></td></tr>
+              <tr><th>IPv4</th><td>192.168.0.23 <span class="src log">DHCP 임대</span> <a href="#">3건</a></td></tr>
+              <tr><th>mDNS 호스트</th><td>LGE-HomeCam-5A1F.local <a href="#">9건</a></td></tr>
+              <tr><th>서비스</th><td>_lge-cam._tcp · :8554 <a href="#">9건</a></td></tr>
+              <tr><th>Matter 노드</th><td><span class="w">해당 없음</span></td></tr>
+              <tr><th>최초 관측</th><td>2026-11-10 09:12:44.018 KST</td></tr>
+              <tr><th>최종 관측</th><td>2026-11-12 20:19:03.221 KST</td></tr>
+              <tr><th>관련 레코드</th><td>실행 14 · 통신 412 · 관측 88</td></tr>
+            </table>
+            <div class="idact"><button>식별자 모두 복사</button><button>보고서에 추가</button><button>관측 위치 보기</button></div>
+          </div>
+          <div class="mini">
+            <h4>식별자 출처 (처음 관측된 줄)</h4>
+            <table class="m">
+              <thead><tr><th>식별자</th><th>값</th><th>파일</th><th>행</th></tr></thead>
+              <tbody>
+                <tr><td>로그 기기 ID</td><td>d3f2c0a1…</td><td>clip_agent.log</td><td>188</td></tr>
+                <tr><td>MAC 주소</td><td>B4:E6:2D:5A:1F:9D</td><td>dnsmasq.log</td><td>41</td></tr>
+                <tr><td>광고된 IP</td><td>192.168.0.23</td><td>avahi.log</td><td>302</td></tr>
+                <tr><td>광고 호스트</td><td>LGE-HomeCam-5A1F</td><td>avahi.log</td><td>302</td></tr>
+                <tr><td>서비스 주소</td><td>_lge-cam._tcp</td><td>avahi.log</td><td>303</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- bottom detail -->
+    <div class="detail" style="position:relative">
+      <span class="co" style="left:6px;top:4px">5</span>
+      <span class="co" style="left:426px;top:4px">6</span>
+      <div class="dtabs">
+        <button class="on">필드</button><button>원문</button><button>Hex</button><button>식별자</button><button>연결 기록</button><button>북마크 메모</button>
+        <div class="where">thinq/clip_agent.log · 행 4,812 · 오프셋 0x0004C1A0 · SHA-256 3f9a…c21e ✓</div>
+      </div>
+      <div class="dbody">
+        <div class="fields">
+          <table class="f">
+            <tr><th>이벤트</th><td>홈카메라 프라이버시 모드 켜기</td></tr>
+            <tr><th>판정 근거</th><td>intent → request → response 3단계, 120초 창 내 동일 요청 ID <span class="src">규칙 5.1</span></td></tr>
+            <tr><th>시각 (KST)</th><td>2026-11-12 20:19:01.010 <span class="src log">로그 명시</span></td></tr>
+            <tr><th>시각 (UTC)</th><td>2026-11-12 11:19:01.010</td></tr>
+            <tr><th>기기</th><td>홈카메라 · dev d3f2c0a1-7b9e-4c21-9e0d-5a1f…9c</td></tr>
+            <tr><th>요청 ID</th><td>5c0e2b4a-11f3-4f6c-8a0d-77d1e0b3a9c1</td></tr>
+            <tr><th>CLIP 세션 ID</th><td>s-7e21-20261112-111857</td></tr>
+            <tr><th>제어 방식</th><td>음성 (CLIP) · 발화 "카메라 꺼 줘" <span class="src">voice/asr.log 2,201</span></td></tr>
+            <tr><th>응답</th><td>200 OK · privacyMode=on <span class="src">행 4,815 · +0.312s</span></td></tr>
+            <tr><th>상태 확인</th><td>cameraState privacy=on <span class="src">mqtt_client.log 13,090 · +2.2s</span></td></tr>
+          </table>
+        </div>
+        <div class="raw">
+          <div class="raw-h">원문 <b>thinq/clip_agent.log</b> · 행 4,810–4,815 · 인코딩 UTF-8 · 선택 줄 강조</div>
+          <pre><span class="ln">4,810</span>2026-11-12 11:18:57.442 I ClipAgent: <span class="k">asr.result</span> session=<span class="v">s-7e21-20261112-111857</span> text="카메라 꺼 줘"
+<span class="ln">4,811</span>2026-11-12 11:18:58.907 I ClipAgent: <span class="k">nlp.intent</span> session=<span class="v">s-7e21-20261112-111857</span> intent=<span class="v">camera.privacy.on</span>
+<span class="ln">4,812</span><span class="hit">2026-11-12 11:19:01.010 I ClipAgent: <span class="k">device.request</span> req=<span class="v">5c0e2b4a-11f3-4f6c-8a0d-77d1e0b3a9c1</span> device=<span class="v">d3f2c0a1-7b9e-4c21-9e0d-5a1f…9c</span> cmd=<span class="v">privacyMode:on</span></span>
+<span class="ln">4,813</span>2026-11-12 11:19:01.044 D LanTransport: POST http://192.168.0.23:8554/control (keep-alive)
+<span class="ln">4,814</span>2026-11-12 11:19:01.321 D LanTransport: 200 OK 184B
+<span class="ln">4,815</span>2026-11-12 11:19:01.322 I ClipAgent: <span class="k">device.response</span> req=<span class="v">5c0e2b4a-11f3-4f6c-8a0d-77d1e0b3a9c1</span> result=<span class="v">ok</span></pre>
+          <div class="hex"><pre><span class="off">0004C1A0</span>  <span class="hl">32 30 32 36 2D 31 31 2D 31 32 20 31 31 3A 31 39  2026-11-12 11:19</span>
+<span class="off">0004C1B0</span>  3A 30 31 2E 30 31 30 20 49 20 43 6C 69 70 41 67  :01.010 I ClipAg
+<span class="off">0004C1C0</span>  65 6E 74 3A 20 64 65 76 69 63 65 2E 72 65 71 75  ent: device.requ
+<span class="off">0004C1D0</span>  65 73 74 20 72 65 71 3D 35 63 30 65 32 62 34 61  est req=5c0e2b4a
+<span class="off">0004C1E0</span>  2D 31 31 66 33 2D 34 66 36 63 2D 38 61 30 64 2D  -11f3-4f6c-8a0d-
+<span class="off">0004C1F0</span>  37 37 64 31 65 30 62 33 61 39 63 31 20 64 65 76  77d1e0b3a9c1 dev
+<span class="off">…</span>  (행 길이 150B · 줄 끝 0x0A · 파일 오프셋 기준 0x0004C1A0)</pre></div>
+        </div>
+      </div>
+    </div>
+    <div class="status">레코드 <b>549,085</b> · 시간순 <b>547,790</b> · 날짜 미확정 <b>1,295</b> · 통신 <b>3,545</b> · 기기 미확인 <b>115</b> · 선택 <b>1</b> · 북마크 <b>4</b><span style="margin-left:auto">증거 해시 검증 완료 · 로그는 이 PC 안에서만 처리</span></div>
+  </div>
+
+  <div class="notes">
+    <div class="note"><span class="co">1</span><div><b>증거물 바 (항상 표시)</b><p>EnCase가 증거 항목(디스크 이름·크기·해시)을 최상단에 고정하듯, 허브 모델·S/N·MAC·펌웨어·수집 일시·파일 수·해시 검증 결과·시간 기준을 한 줄에 둡니다. 로그에서 뽑은 값은 <span class="src log">로그</span>, 조사관이 입력한 값은 <span class="src user">조사관 입력</span>으로 출처를 구분합니다. S/N처럼 로그에 없는 값은 비워 두고 입력란을 제공합니다.</p></div></div>
+    <div class="note"><span class="co">2</span><div><b>증거 소스 트리 + 기기 레지스트리</b><p>왼쪽은 EnCase의 Entries 트리처럼 수집 폴더 구조를 그대로 보여 주고 파일별 레코드 수와 해시 검증 표시를 붙입니다. 그 아래 기기 레지스트리는 CIFT의 Device Information에 해당하며, 기기마다 대표 식별자(S/N, 기기 ID, EUI-64, 클라이언트 ID)와 식별자 수·레코드 수를 함께 표시합니다.</p></div></div>
+    <div class="note"><span class="co">3</span><div><b>테이블 중심 작업 화면</b><p>카드 대신 고정 열 테이블입니다. 행 번호, KST와 UTC 병기(밀리초 유지), 기기, 식별자(고정폭 글꼴), 이벤트, 방식, 프로토콜, 상태, 출처 파일, 행 번호를 기본 열로 두고, 컬럼 선택·정렬·CSV 내보내기·북마크를 툴바에 둡니다. 검색창은 식별자·요청 ID 질의를 받습니다. 기존 6개 화면(실행 기록·타임라인·통신·음성·현장·원문)은 같은 자리의 보기 탭으로 유지됩니다.</p></div></div>
+    <div class="note"><span class="co">4</span><div><b>기기 식별 정보 패널</b><p>선택한 기기의 모든 식별자를 한 곳에 모읍니다. 모델, 시리얼, 로그 기기 ID, MAC, IP, mDNS 호스트, 서비스, Matter 노드/Zigbee EUI-64/Thread 주소, 최초·최종 관측 시각, 관련 레코드 수. 각 값 옆에 출처 종류와 관측 건수를 붙이고, 클릭하면 그 값이 나온 줄로 이동합니다. "식별자 모두 복사"와 "보고서에 추가"로 보고서 작성에 바로 씁니다.</p></div></div>
+    <div class="note"><span class="co">5</span><div><b>필드 탭 (EnCase Fields에 대응)</b><p>선택한 레코드의 해석 결과를 항목·값으로 나열하고, 값마다 어느 파일·행에서 왔는지와 판정 규칙(문서 5.1 등)을 표시합니다. 해석과 원문을 분리해, 도구의 판단이 어디에서 나왔는지 바로 검증할 수 있게 합니다.</p></div></div>
+    <div class="note"><span class="co">6</span><div><b>원문 · Hex 탭 (EnCase Text/Hex에 대응)</b><p>선택 줄을 앞뒤 문맥과 함께 행 번호로 보여 주고, 아래에 같은 줄의 바이트 덤프(오프셋·16진수·ASCII)를 둡니다. 파일 SHA-256과 바이트 오프셋을 상단에 고정해 보고서에 "파일·오프셋·해시"로 인용할 수 있게 합니다. 식별자 탭은 이 줄에서 추출된 모든 ID를, 연결 기록 탭은 같은 요청 ID·세션으로 묶인 다른 줄을 나열합니다.</p></div></div>
+  </div>
+
+  <div class="compare">
+    <h2>현재 화면과의 차이 요약</h2>
+    <table>
+      <thead><tr><th style="width:170px">항목</th><th>현재 (파란 카드 디자인)</th><th>스케치 (포렌식 워크스테이션)</th></tr></thead>
+      <tbody>
+        <tr><td>증거물 정보</td><td>사이드바 "분석 파일" 목록에 파일명·레코드 수만 표시</td><td>최상단 증거물 바에 모델·S/N·MAC·펌웨어·수집 일시·해시·시간 기준을 고정 표시, 값마다 출처 구분</td></tr>
+        <tr><td>기기 식별자</td><td>근거 보기 안에 식별자 칩으로 흩어져 있음</td><td>기기 레지스트리 + 기기 식별 정보 패널에 집약, 관측 건수와 출처 줄로 연결</td></tr>
+        <tr><td>기록 표시</td><td>카드형 목록(기기 이미지·제목·태그), 한 화면에 8건 안팎</td><td>고정 열 테이블, 한 화면에 20건 이상, 행 번호·UTC·출처 파일·행 번호 열 기본 포함</td></tr>
+        <tr><td>원문 확인</td><td>펼침(details)으로 원문 줄 표시</td><td>항상 보이는 하단 분할 창: 필드 / 원문 문맥 / Hex / 식별자 / 연결 기록</td></tr>
+        <tr><td>시각</td><td>KST만 표시</td><td>KST·UTC 병기, 밀리초 유지, 시간 기준·연도 보정 상태를 증거물 바에 명시</td></tr>
+        <tr><td>보고서</td><td>CSV 저장(원본 로그 탐색만)</td><td>북마크·메모 → 보고서 내보내기(식별자 표, 선택 기록, 파일·행·해시 인용 포함)</td></tr>
+        <tr><td>시각 언어</td><td>둥근 카드, 큰 여백, 기기 사진, 파란 그라데이션</td><td>얇은 1px 경계, 회색 바탕, 고정폭 글꼴의 식별자, 상태 색만 최소 사용</td></tr>
+        <tr><td>유지되는 것</td><td colspan="2">분석 엔진·판정 규칙·검증 기준값·한/영 사전은 그대로 쓰고, 화면 모듈(ui/*)만 새 골격으로 다시 배치합니다.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>
